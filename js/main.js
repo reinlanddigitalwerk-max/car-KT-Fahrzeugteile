@@ -110,36 +110,29 @@
     track.innerHTML = row + row.replace(/<span>/g, '<span aria-hidden="true">');
   }
 
-  /* ---------- Xenon-Licht (automatisch) ----------
-     Zündet beim Laden und jedes Mal, wenn der Hero wieder ins Bild kommt. */
-  const hero = $(".hero");
+  /* ---------- Hero-Video ----------
+     Läuft stumm in Schleife; Pause-Knopf (WCAG 2.2.2), bei
+     „Bewegung reduzieren“ nur Standbild, außerhalb des Bildes pausiert. */
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let igniteTimer, neonTimer, neonDoneTimer;
-  function lightsOff() {
-    clearTimeout(neonTimer); clearTimeout(neonDoneTimer);
-    hero.classList.remove("lights-on", "igniting", "neon-on", "neon-igniting");
-  }
-  function ignite() {
-    lightsOff();
-    if (reduce) { hero.classList.add("lights-on", "neon-on"); return; }
-    void hero.offsetWidth; // Animation neu starten
-    hero.classList.add("lights-on", "igniting");
-    clearTimeout(igniteTimer);
-    igniteTimer = setTimeout(() => hero.classList.remove("igniting"), 2500);
-    // Neon-Unterboden zündet automatisch kurz nach dem Xenon
-    neonTimer = setTimeout(() => {
-      hero.classList.add("neon-on", "neon-igniting");
-      neonDoneTimer = setTimeout(() => hero.classList.remove("neon-igniting"), 1200);
-    }, 1300);
-  }
-  if (hero) {
-    setTimeout(ignite, reduce ? 0 : 900);
+  const video = $("#heroVideo"), vToggle = $("#heroToggle");
+  if (video && vToggle) {
+    let userPaused = reduce;
+    const setState = (paused) => {
+      vToggle.setAttribute("aria-pressed", String(paused));
+      vToggle.setAttribute("aria-label", paused ? "Video abspielen" : "Video pausieren");
+    };
+    const play = () => { const p = video.play(); if (p && p.catch) p.catch(() => setState(true)); };
+    if (reduce) { video.removeAttribute("autoplay"); video.pause(); setState(true); }
+    vToggle.addEventListener("click", () => {
+      userPaused = !video.paused ? true : false;
+      if (userPaused) video.pause(); else play();
+      setState(userPaused);
+    });
     if ("IntersectionObserver" in window) {
-      let wasOut = false;
       new IntersectionObserver(([en]) => {
-        if (!en.isIntersecting) { wasOut = true; lightsOff(); }
-        else if (wasOut) { wasOut = false; ignite(); }
-      }, { threshold: 0.15 }).observe(hero);
+        if (userPaused) return;
+        if (en.isIntersecting) play(); else video.pause();
+      }, { threshold: 0.1 }).observe(video);
     }
   }
 
