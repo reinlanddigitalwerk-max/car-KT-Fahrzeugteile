@@ -611,3 +611,67 @@ button, input, select { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .js .hero__text > * { opacity: 1; transform: none; }
 }
+
+/* =========================================================
+   Typografie v2 (ui-ux-pro-max: „Modern Dark Cinema – Inter System“)
+   Eine Familie, klare Stufen:
+   Display  Inter 800 kursiv, Versalien, eng   → Hero, wie 𝙆𝙏 und Logo
+   H2       Inter 800, normale Schreibweise, -0.035em
+   H3       Inter 700, -0.02em
+   Text     Inter 400, 16–17px, Zeilenhöhe 1.6
+   Label    Inter 600, Versalien, +0.14em
+   Montserrat bleibt nur in der Logo-Wortmarke.
+   ========================================================= */
+:root {
+  --font-head: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-display: clamp(40px, 5vw, 76px);
+  --fs-h2: clamp(32px, 4vw, 54px);
+  --fs-h3: 18px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-label: 12px;
+}
+body { font-size: var(--fs-body); line-height: 1.6; font-feature-settings: "cv11", "ss01"; text-rendering: optimizeLegibility; }
+h1, h2, h3 { letter-spacing: -.025em; text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Hero */
+.hero__title {
+  font-weight: 800; font-style: italic; text-transform: uppercase;
+  font-size: var(--fs-display); line-height: .98; letter-spacing: -.035em;
+}
+.hero__lead { font-size: 17px; line-height: 1.6; font-weight: 400; color: #c9c9cf; }
+.eyebrow, .kicker, .field span, .promo__tag, .finder__head h2 + p {
+  font-family: var(--font-body);
+}
+.eyebrow { font-size: var(--fs-label); font-weight: 600; letter-spacing: .14em; }
+.hero__order-label { font-family: var(--font-body); font-weight: 800; font-style: italic; letter-spacing: .02em; font-size: clamp(14px, 1.25vw, 16px); }
+
+/* Überschriften der Abschnitte: normale Schreibweise wirkt ruhiger und hochwertiger */
+.section__head h2, .why__intro h2, .contact__info h2 {
+  text-transform: none; font-weight: 800; font-size: var(--fs-h2); line-height: 1.05; letter-spacing: -.035em;
+}
+.kicker { font-size: var(--fs-label); font-weight: 600; letter-spacing: .16em; }
+.section__sub, .why__intro p, .contact__info p:not(.kicker) { font-size: 17px; line-height: 1.65; }
+
+/* Karten & Kacheln */
+.cat h3, .usp h3 { font-weight: 700; font-size: var(--fs-h3); letter-spacing: -.02em; }
+.cat p, .usp p { font-size: var(--fs-small); line-height: 1.55; }
+.promo h3 { font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }
+.promo__link { font-family: var(--font-body); font-weight: 600; }
+.finder__head h2 { font-weight: 800; font-style: italic; letter-spacing: -.02em; }
+
+/* Navigation & Buttons */
+.nav a { font-family: var(--font-body); font-weight: 500; font-size: 15px; letter-spacing: -.005em; }
+.btn { font-family: var(--font-body); font-weight: 700; letter-spacing: .01em; }
+
+/* Marken-Laufband im Rennsport-Look */
+.brands__track span { font-family: var(--font-body); font-weight: 800; font-style: italic; letter-spacing: -.01em; }
+
+/* Kontakt-Karte: Name im Logo-Stil */
+.contact__brand { font-family: "Montserrat", var(--font-body); }
+.contact__person { font-family: var(--font-body); font-weight: 700; letter-spacing: -.01em; }
+
+/* Zahlen sauber ausrichten */
+.price, .countdown, .topbar { font-variant-numeric: tabular-nums; }

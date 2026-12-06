@@ -45,63 +45,6 @@
     });
   }
 
-  /* ---------- Angebot des Tages ----------
-     HINWEIS: Beispieldaten – Produkte, Preise und Bestände bitte
-     durch echte Angebote ersetzen. */
-  const ART = {
-    disc: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#bfc1c6"/><circle cx="50" cy="50" r="40" fill="none" stroke="#7d7f86" stroke-width="2"/>
-      ${Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return `<circle cx="${(50 + 30 * Math.cos(a)).toFixed(1)}" cy="${(50 + 30 * Math.sin(a)).toFixed(1)}" r="2.2" fill="#55575d"/>`; }).join("")}
-      <circle cx="50" cy="50" r="17" fill="#2a2b30"/><circle cx="50" cy="50" r="7" fill="#0b0b0d"/>
-      <path d="M63 12 A42 42 0 0 1 92 46 L80 48 A30 30 0 0 0 60 24 Z" fill="#c2453e"/></svg>`,
-    rim: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#111"/><circle cx="50" cy="50" r="36" fill="#2b2c31" stroke="#9a9ca3" stroke-width="2"/>
-      ${Array.from({ length: 5 }, (_, i) => `<path d="M50 50 L46 16 Q50 13 54 16 Z" fill="#c9cbd1" transform="rotate(${i * 72} 50 50)"/><path d="M50 50 L52 16" stroke="#c2453e" stroke-width="2" transform="rotate(${i * 72} 50 50)"/>`).join("")}
-      <circle cx="50" cy="50" r="9" fill="#d5d7dc"/><circle cx="50" cy="50" r="4" fill="#c2453e"/></svg>`,
-    filter: `<svg viewBox="0 0 100 100"><rect x="14" y="26" width="72" height="48" rx="6" fill="#e9e9ec"/>
-      ${Array.from({ length: 11 }, (_, i) => `<path d="M${20 + i * 6} 30 v40" stroke="#b9bac0" stroke-width="2.4"/>`).join("")}
-      <rect x="14" y="26" width="72" height="48" rx="6" fill="none" stroke="#c2453e" stroke-width="4"/></svg>`,
-    xenon: `<svg viewBox="0 0 100 100"><defs><radialGradient id="xg"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfe1ff"/><stop offset="1" stop-color="#8fbaff" stop-opacity="0"/></radialGradient></defs>
-      <circle cx="34" cy="50" r="26" fill="url(#xg)"/><rect x="22" y="44" width="30" height="12" rx="6" fill="#f4f8ff" stroke="#9fb5d8"/>
-      <rect x="52" y="38" width="10" height="24" fill="#c9cbd1"/><rect x="62" y="34" width="24" height="32" rx="4" fill="#26272c"/><rect x="66" y="42" width="16" height="4" fill="#c2453e"/></svg>`,
-  };
-  const DEALS = [
-    { art: "disc", name: "Bremsscheiben-Set vorne", stars: 5, price: 89, old: 119, avail: 42, sold: 18, badge: "-25%" },
-    { art: "rim", name: "Alufelge 18\" Sport", stars: 4, price: 149, old: 189, avail: 16, sold: 12, badge: "TOP" },
-    { art: "filter", name: "Luftfilter Premium", stars: 4, price: 14.9, old: 19.9, avail: 120, sold: 64, badge: "-25%" },
-    { art: "xenon", name: "Xenon-Brenner D1S", stars: 5, price: 39, old: 59, avail: 38, sold: 27, badge: "NEU" },
-  ];
-  const euro = (n) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
-  const products = $("#products");
-  if (products) {
-    products.innerHTML = DEALS.map((d) => {
-      const pct = Math.round((d.sold / (d.avail + d.sold)) * 100);
-      return `
-      <article class="product reveal">
-        <div class="product__img">${ART[d.art]}<span class="product__badge">${d.badge}</span></div>
-        <div class="stars" aria-label="${d.stars} von 5 Sternen">${"★".repeat(d.stars)}<span class="off">${"★".repeat(5 - d.stars)}</span></div>
-        <h3>${d.name}</h3>
-        <div class="price"><b>${euro(d.price)}</b><s>${euro(d.old)}</s></div>
-        <div class="stock">
-          <div class="stock__bar"><i style="width:${pct}%"></i></div>
-          <div class="stock__meta"><span>Verfügbar: <b>${d.avail}</b></span><span>Verkauft: <b>${d.sold}</b></span></div>
-        </div>
-        <a class="btn btn--neon btn--sm" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hallo KT-Fahrzeugteile, ich interessiere mich für das Angebot: ${d.name}`)}" target="_blank" rel="noopener">Reservieren</a>
-      </article>`;
-    }).join("");
-  }
-
-  /* ---------- Countdown bis Mitternacht ---------- */
-  const cdH = $("#cdH"), cdM = $("#cdM"), cdS = $("#cdS");
-  const pad = (n) => String(n).padStart(2, "0");
-  function tick() {
-    const now = new Date();
-    const end = new Date(now); end.setHours(24, 0, 0, 0);
-    let s = Math.max(0, Math.floor((end - now) / 1000));
-    cdH.textContent = pad(Math.floor(s / 3600)); s %= 3600;
-    cdM.textContent = pad(Math.floor(s / 60));
-    cdS.textContent = pad(s % 60);
-  }
-  if (cdH) { tick(); setInterval(tick, 1000); }
-
   /* ---------- Marken-Laufband ---------- */
   const BRANDS = ["Volkswagen", "Audi", "BMW", "Mercedes-Benz", "Opel", "Ford", "Škoda", "Seat", "Renault", "Peugeot", "Toyota", "Hyundai", "Kia", "Fiat", "Volvo", "Dacia"];
   const track = $("#brandsTrack");
