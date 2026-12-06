@@ -84,7 +84,7 @@
           <div class="stock__bar"><i style="width:${pct}%"></i></div>
           <div class="stock__meta"><span>Verfügbar: <b>${d.avail}</b></span><span>Verkauft: <b>${d.sold}</b></span></div>
         </div>
-        <a class="btn btn--red btn--sm" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hallo KT-Fahrzeugteile, ich interessiere mich für das Angebot: ${d.name}`)}" target="_blank" rel="noopener">Reservieren</a>
+        <a class="btn btn--neon btn--sm" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hallo KT-Fahrzeugteile, ich interessiere mich für das Angebot: ${d.name}`)}" target="_blank" rel="noopener">Reservieren</a>
       </article>`;
     }).join("");
   }
@@ -163,14 +163,13 @@
     void heroEl.offsetWidth;                       // Animation neu starten
     heroEl.classList.add("kts-run");
     clearTimeout(ktTimer);
-    ktTimer = setTimeout(() => heroEl.classList.add("kts-on"), 3000);
+    ktTimer = setTimeout(() => heroEl.classList.add("kts-on"), 1700);
   }
   if (heroEl) {
-    if (reduce) heroEl.classList.add("kts-on");
+    if (reduce) heroEl.classList.add("kts-on", "intro-done");
     else {
-      heroEl.classList.add("has-intro");
       requestAnimationFrame(igniteKTs);
-      setTimeout(() => heroEl.classList.add("intro-done"), 3000);
+      setTimeout(() => heroEl.classList.add("intro-done"), 1700);   // Text erst nach den drei KT
     }
   }
 

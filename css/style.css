@@ -205,7 +205,7 @@ button, input, select { font: inherit; }
 .hero__kts {
   position: absolute; z-index: 1; left: clamp(18px, 3vw, 44px); top: clamp(22px, 7%, 64px); bottom: clamp(22px, 7%, 64px);
   display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
-  font-family: var(--font-head); font-weight: 900; font-size: clamp(30px, 3.4vw, 54px); line-height: 1; letter-spacing: -.01em;
+  font-family: var(--font-body); font-weight: 800; font-size: clamp(30px, 3.4vw, 54px); line-height: 1; letter-spacing: -.02em;
   pointer-events: none;
 }
 .kt { color: rgba(255,255,255,.06); -webkit-text-stroke: 1px rgba(255,255,255,.16); transition: color .6s, text-shadow .6s, opacity .8s; }
@@ -216,10 +216,10 @@ button, input, select { font: inherit; }
   color: var(--kt); -webkit-text-stroke-color: transparent;
   text-shadow: 0 0 1px rgba(255,255,255,.7), 0 0 8px color-mix(in srgb, var(--kt) 45%, transparent);
 }
-.kts-run .kt { animation: ktXenon 1s linear both; }
-.kts-run .kt--green  { animation-delay: .3s; }
-.kts-run .kt--red    { animation-delay: 1.1s; }
-.kts-run .kt--violet { animation-delay: 1.9s; }
+.kts-run .kt { animation: ktXenon .7s linear both; }
+.kts-run .kt--green  { animation-delay: .1s; }
+.kts-run .kt--red    { animation-delay: .45s; }
+.kts-run .kt--violet { animation-delay: .8s; }
 /* Xenon-Zündung: schnelles Flackern (weißblau), dann Farbe */
 @keyframes ktXenon {
   0%   { color: rgba(255,255,255,.06); -webkit-text-stroke-color: rgba(255,255,255,.16); text-shadow: none; }
@@ -236,7 +236,7 @@ button, input, select { font: inherit; }
 .hero__frame.is-off .kt { opacity: .15; }
 
 /* Text erscheint, nachdem die drei KT an sind */
-.has-intro .hero__text > * { opacity: 0; transform: translateY(16px); }
+.js .hero__text > * { opacity: 0; transform: translateY(16px); }
 .intro-done .hero__text > * { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s var(--ease); }
 .intro-done .hero__text > :nth-child(2) { transition-delay: .12s; }
 .intro-done .hero__text > :nth-child(3) { transition-delay: .24s; }
@@ -493,4 +493,119 @@ button, input, select { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
+}
+
+
+/* =========================================================
+   Design v2 – durchgehend dunkel (Schwarz / Grafit / Weiß),
+   Xenon-Grün = Aktion, gedämpftes Rot = Marke & Preise.
+   ========================================================= */
+:root {
+  --surface: #0f0f11;
+  --surface-2: #151518;
+  --surface-3: #1c1c21;
+  --text-dim: #a3a3ad;
+  --edge: rgba(255,255,255,.07);
+}
+
+/* Buttons: Grün als Hauptaktion */
+.btn--neon {
+  background: var(--neon); color: #050506;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 8px 24px -8px rgba(61,255,154,.55);
+}
+.btn--neon:hover { background: #6bffb4; box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 10px 30px -8px rgba(61,255,154,.75), 0 0 24px rgba(61,255,154,.3); }
+
+/* Sektionen */
+.section { padding: clamp(64px, 8vw, 112px) 0; }
+.section--tight { padding: 0 0 clamp(64px, 8vw, 112px); }
+.section--dark { background: var(--black); color: #fff; }
+.section__head { text-align: left; max-width: 720px; margin: 0 0 40px; }
+.section__head h2 { color: #fff; }
+.section__head h2 .red, .why__intro h2 .red, .contact__info h2 .red { color: var(--red-2); }
+.section__sub { color: var(--text-dim); }
+.section--dark .kicker { color: var(--neon); text-shadow: 0 0 8px rgba(61,255,154,.35); }
+#kategorien, #service, #kontakt { border-top: 1px solid var(--edge); }
+
+/* Teilefinder: dunkle Karte, hängt direkt unter der Bühne */
+.finder-wrap { background: var(--black); padding: 28px 0 0; }
+.finder {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)); color: #fff;
+  border: 1px solid var(--edge); border-top: 1px solid rgba(61,255,154,.45);
+  border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.9), 0 -1px 18px -8px rgba(61,255,154,.35);
+}
+.finder__head h2 { color: #fff; }
+.finder__head p { color: var(--text-dim); }
+.field span { color: var(--text-dim); }
+.field input, .field select { background: #0a0a0c; border-color: #2a2a30; color: #fff; }
+.field select { color-scheme: dark; }
+.field input::placeholder { color: #7d7d86; }
+.field input:focus, .field select:focus { background: #0c0d0e; border-color: var(--neon); box-shadow: 0 0 0 4px rgba(61,255,154,.14); }
+.field .field__error, .finder__hint { color: var(--red-2); }
+.finder :focus-visible { outline-color: var(--neon); }
+
+/* Kategorien: dunkle Kacheln, Grün beim Überfahren */
+.cat { background: var(--surface); border: 1px solid var(--edge); color: #fff; }
+.cat p { color: var(--text-dim); }
+.cat__icon { background: var(--surface-3); }
+.cat:hover { background: var(--surface-2); border-color: rgba(61,255,154,.45); box-shadow: 0 0 0 1px rgba(61,255,154,.15), 0 18px 40px -20px rgba(61,255,154,.35); }
+.cat:hover p { color: var(--grey-2); }
+
+/* Angebot des Tages: ruhiger Rahmen */
+.deal { border: 1px solid var(--edge); background: var(--surface); border-radius: 26px; padding: 28px; }
+.deal__bar { transform: none; background: none; margin: 0 0 24px; padding: 0; width: auto; justify-content: flex-start; }
+.product { background: var(--surface-2); border-color: var(--edge); }
+.product:hover { border-color: rgba(61,255,154,.45); }
+
+/* Aktionen als Bento: großes Xenon-Feld mit echtem Bild aus dem Film */
+.promos { grid-template-columns: 1.35fr 1fr; grid-template-rows: repeat(2, minmax(210px, auto)); }
+.promo { border: 1px solid var(--edge); border-radius: 24px; padding: 30px; }
+.promo--xenon {
+  grid-row: span 2; min-height: 440px; justify-content: flex-end;
+  background:
+    linear-gradient(0deg, rgba(5,5,6,.92) 0%, rgba(5,5,6,.35) 55%, rgba(5,5,6,.15) 100%),
+    url("../assets/img/promo-xenon.jpg") 62% 55% / cover no-repeat;
+}
+.promo--xenon h3 { font-size: clamp(28px, 3vw, 40px); }
+.promo--xenon .promo__link { margin-top: 18px; }
+.promo--brake, .promo--oil { background: linear-gradient(135deg, var(--surface-3), var(--surface)); }
+.promo__tag { color: var(--neon); }
+.promo:hover { border-color: rgba(61,255,154,.4); }
+.promo:hover .promo__link { color: var(--neon); }
+
+/* Warum Kaufteile */
+.usp { background: var(--surface); border-color: var(--edge); }
+
+/* Marken-Laufband dunkel */
+.brands { background: var(--surface); border-block: 1px solid var(--edge); }
+.brands__track span { color: #6e6e78; }
+.brands__track span:hover { color: #fff; }
+.brands__track span::after { color: var(--neon); }
+
+/* Kontakt dunkel, Visitenkarte bleibt hell als Blickfang */
+.contact__info p:not(.kicker) { color: var(--text-dim); }
+.contact__info h2 { color: #fff; }
+
+/* ---------- Bestell-Box v2: kräftig, leuchtend, eine Zeile ---------- */
+.hero__order {
+  background: var(--neon); border: 0; border-radius: 999px;
+  padding: 7px 7px 7px 24px; gap: 16px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 12px 30px -10px rgba(61,255,154,.7), 0 0 34px rgba(61,255,154,.28);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  animation: orderPulse 2.6s ease-in-out infinite;
+}
+.hero__order::before { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); }
+.hero__order-label { color: #050506; font-weight: 800; letter-spacing: .05em; }
+.hero__order svg { width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: #050506; stroke: var(--neon); box-shadow: none; }
+.hero__order:hover { transform: translateY(-2px); background: #6bffb4; }
+@keyframes orderPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 12px 30px -10px rgba(61,255,154,.6), 0 0 26px rgba(61,255,154,.22); }
+  50%      { box-shadow: 0 0 0 1px rgba(255,255,255,.45) inset, 0 14px 36px -10px rgba(61,255,154,.85), 0 0 50px rgba(61,255,154,.4); }
+}
+
+@media (max-width: 900px) {
+  .promos { grid-template-columns: 1fr; grid-template-rows: none; }
+  .promo--xenon { grid-row: auto; min-height: 340px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .hero__text > * { opacity: 1; transform: none; }
 }

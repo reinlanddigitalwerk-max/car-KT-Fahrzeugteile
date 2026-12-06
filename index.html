@@ -11,6 +11,7 @@
   <link rel="preload" href="assets/fonts/inter-latin-a8a9f5.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <!-- Logo-Bildmarke (einmal definiert, von Header/Footer per <use> genutzt) -->
@@ -98,7 +99,7 @@
       </nav>
 
       <div class="header__actions">
-        <a class="btn btn--red btn--sm" href="#teilefinder">Teil anfragen</a>
+        <a class="btn btn--neon btn--sm" href="#teilefinder">Teil anfragen</a>
         <button class="burger" id="burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav">
           <span></span><span></span><span></span>
         </button>
@@ -181,7 +182,7 @@
               <input id="f-teil" name="teil" type="text" placeholder="z. B. Bremsscheiben vorne" required autocomplete="off" aria-describedby="err-teil">
               <small class="field__error" id="err-teil" hidden>Bitte das gesuchte Teil angeben.</small>
             </label>
-            <button class="btn btn--red finder__submit" type="submit">
+            <button class="btn btn--neon finder__submit" type="submit">
               Per WhatsApp anfragen
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
@@ -192,7 +193,7 @@
     </section>
 
     <!-- ===== Kategorien ===== -->
-    <section class="section section--light" id="kategorien" aria-labelledby="cat-title">
+    <section class="section section--dark" id="kategorien" aria-labelledby="cat-title">
       <div class="container">
         <div class="section__head">
           <p class="kicker">Sortiment</p>
@@ -213,7 +214,7 @@
               <span>Endet in</span>
               <b id="cdH">00</b>:<b id="cdM">00</b>:<b id="cdS">00</b>
             </div>
-            <a class="btn btn--outline btn--sm" href="#teilefinder">Alle anfragen</a>
+            <a class="btn btn--ghost btn--sm" href="#teilefinder">Alle anfragen</a>
           </div>
           <div class="products" id="products"><!-- per JS gefüllt --></div>
         </div>
@@ -221,13 +222,12 @@
     </section>
 
     <!-- ===== Promo-Banner ===== -->
-    <section class="section section--light section--tight" aria-label="Aktionen">
+    <section class="section section--dark section--tight" aria-label="Aktionen">
       <div class="container promos">
         <a class="promo promo--xenon" href="#teilefinder">
           <span class="promo__tag">Neu im Shop</span>
           <h3>Xenon &amp; LED<br>Beleuchtung</h3>
           <span class="promo__link">Jetzt anfragen →</span>
-          <span class="promo__art promo__art--lamp" aria-hidden="true"></span>
         </a>
         <a class="promo promo--brake" href="#teilefinder">
           <span class="promo__tag">Bestpreis</span>
@@ -286,7 +286,7 @@
     </section>
 
     <!-- ===== Kontakt ===== -->
-    <section class="section section--light" id="kontakt" aria-labelledby="contact-title">
+    <section class="section section--dark" id="kontakt" aria-labelledby="contact-title">
       <div class="container contact">
         <div class="contact__card">
           <div class="contact__card-top">
@@ -312,8 +312,8 @@
           <h2 id="contact-title">Besuchen Sie uns<br><span class="red">in Düsseldorf.</span></h2>
           <p>Sie wissen nicht genau, welches Teil Sie brauchen? Rufen Sie an, schreiben Sie uns oder kommen Sie mit Ihrem Fahrzeugschein vorbei.</p>
           <div class="contact__actions">
-            <a class="btn btn--dark" href="https://maps.google.com/?q=Corneliusstr.+129,+40215+D%C3%BCsseldorf" target="_blank" rel="noopener">Route planen</a>
-            <a class="btn btn--red" href="https://wa.me/491725187388" target="_blank" rel="noopener">WhatsApp schreiben</a>
+            <a class="btn btn--ghost" href="https://maps.google.com/?q=Corneliusstr.+129,+40215+D%C3%BCsseldorf" target="_blank" rel="noopener">Route planen</a>
+            <a class="btn btn--neon" href="https://wa.me/491725187388" target="_blank" rel="noopener">WhatsApp schreiben</a>
           </div>
         </div>
       </div>
