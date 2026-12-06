@@ -134,14 +134,16 @@ button, input, select { font: inherit; }
    Der Film liegt in einem Rahmen mit gleichem Abstand links und rechts. */
 .hero {
   position: relative; isolation: isolate; background: var(--black);
-  padding-block: 20px 56px;
-  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px));
+  /* kleiner, gleicher Abstand rundum */
+  --hero-gap: clamp(8px, 1.1vw, 16px);
+  padding-block: var(--hero-gap);
+  padding-inline: max(var(--hero-gap), env(safe-area-inset-left, 0px)) max(var(--hero-gap), env(safe-area-inset-right, 0px));
 }
 .hero__frame {
   position: relative; isolation: isolate; overflow: hidden;
-  max-width: 1440px; margin-inline: auto;
-  aspect-ratio: 16 / 9; max-height: calc(100vh - 140px); min-height: 520px;
-  border-radius: 24px; border: 1px solid var(--line); background: #000;
+  width: 100%; min-width: 0; max-width: 1600px; margin-inline: auto;
+  aspect-ratio: 16 / 9; max-height: calc(100vh - 120px); min-height: 520px;
+  border-radius: clamp(22px, 2.8vw, 40px); border: 1px solid var(--line); background: #000;
   box-shadow: 0 40px 90px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.02) inset;
 }
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
@@ -176,7 +178,7 @@ button, input, select { font: inherit; }
 }
 @keyframes neonSweep { from { background-position: -40% 0, 0 0; } to { background-position: 140% 0, 0 0; } }
 .eyebrow {
-  display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px;
+  display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px; white-space: nowrap; max-width: 100%;
   border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(5,5,6,.45);
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   font-size: 13px; font-weight: 600; color: var(--grey-2); letter-spacing: .04em; text-transform: uppercase;
@@ -436,8 +438,8 @@ button, input, select { font: inherit; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 760px) {
-  .hero { padding-block: 12px 40px; }
-  .hero__frame { aspect-ratio: auto; max-height: none; min-height: 0; border-radius: 18px; }
+  .hero__frame { aspect-ratio: auto; max-height: none; min-height: 0; border-radius: 26px; }
+  .eyebrow { font-size: 10.5px; letter-spacing: .02em; padding: 6px 12px; gap: 8px; }
   .hero__media { position: relative; inset: auto; aspect-ratio: 16 / 10; }
   .hero__shade { background: linear-gradient(90deg, rgba(5,5,6,.6), rgba(5,5,6,0) 35%); }
   .hero__kts { top: 14px; bottom: 14px; left: 14px; font-size: 26px; }
