@@ -146,47 +146,128 @@
       </div>
     </section>
 
-    <!-- ===== Teilefinder ===== -->
+    <!-- ===== Teilefinder: Suche nach Fahrzeug, HSN/TSN oder Teilenummer ===== -->
     <section class="finder-wrap" id="teilefinder" aria-labelledby="finder-title">
       <div class="container">
-        <form class="finder" id="finder" novalidate>
+        <div class="finder" id="finder">
           <div class="finder__head">
-            <h2 id="finder-title">Teilefinder</h2>
-            <p>Fahrzeug angeben – wir melden uns mit Preis &amp; Verfügbarkeit.</p>
+            <div>
+              <p class="kicker">Teilefinder</p>
+              <h2 id="finder-title">Finde das passende Teil für dein Auto</h2>
+            </div>
+            <p class="finder__note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+              Passgenau geprüft · Antwort per WhatsApp
+            </p>
           </div>
-          <div class="finder__fields">
-            <label class="field">
-              <span>Marke</span>
-              <select id="f-marke" name="marke" required aria-describedby="err-marke">
-                <option value="">Bitte wählen</option>
-                <option>Audi</option><option>BMW</option><option>Citroën</option><option>Dacia</option>
-                <option>Fiat</option><option>Ford</option><option>Hyundai</option><option>Kia</option>
-                <option>Mazda</option><option>Mercedes-Benz</option><option>Nissan</option><option>Opel</option>
-                <option>Peugeot</option><option>Renault</option><option>Seat</option><option>Škoda</option>
-                <option>Toyota</option><option>Volkswagen</option><option>Volvo</option><option>Andere</option>
-              </select>
-              <small class="field__error" id="err-marke" hidden>Bitte eine Marke wählen.</small>
-            </label>
-            <label class="field">
-              <span>Modell / Baujahr</span>
-              <input name="modell" type="text" placeholder="z. B. Golf 7, 2016" autocomplete="off">
-            </label>
-            <label class="field">
-              <span>HSN / TSN</span>
-              <input name="hsn" type="text" placeholder="z. B. 0603 / BGU" title="Fahrzeugschein Feld 2.1 / 2.2" autocomplete="off">
-            </label>
-            <label class="field field--wide">
-              <span>Gesuchtes Teil</span>
-              <input id="f-teil" name="teil" type="text" placeholder="z. B. Bremsscheiben vorne" required autocomplete="off" aria-describedby="err-teil">
-              <small class="field__error" id="err-teil" hidden>Bitte das gesuchte Teil angeben.</small>
-            </label>
-            <button class="btn btn--neon finder__submit" type="submit">
-              Per WhatsApp anfragen
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
+
+          <div class="finder__tabs" role="tablist" aria-label="Suchart">
+            <button class="finder__tab" type="button" role="tab" id="tab-auto" aria-selected="true" aria-controls="panel-auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.6-5.2A2 2 0 0 1 8.5 9.4h7a2 2 0 0 1 1.9 1.4L19 16"/><path d="M3.5 16h17v3h-17z"/><circle cx="7.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg><span>Fahrzeug wählen</span></button>
+            <button class="finder__tab" type="button" role="tab" id="tab-kba" aria-selected="false" aria-controls="panel-kba" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h4M14 12h2M8 16h8"/></svg><span>HSN / TSN</span></button>
+            <button class="finder__tab" type="button" role="tab" id="tab-nr" aria-selected="false" aria-controls="panel-nr" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/></svg><span>Teilenummer</span></button>
           </div>
+
+          <div class="finder__cats-row">
+            <span class="finder__cats-label">Kategorie <small>(optional, für eine schnellere Auswahl)</small></span>
+            <div class="finder__cats" id="finderCats" role="group" aria-label="Kategorie wählen"></div>
+          </div>
+
+          <!-- 1) Fahrzeug wählen -->
+          <form class="finder__panel" id="panel-auto" role="tabpanel" aria-labelledby="tab-auto" data-mode="auto" novalidate>
+            <div class="finder__grid finder__grid--auto">
+              <label class="field">
+                <span><b class="step">1</b>Marke</span>
+                <select id="f-marke" name="marke" required aria-describedby="err-marke">
+                  <option value="">Marke wählen</option>
+                  <option>Audi</option><option>BMW</option><option>Citroën</option><option>Dacia</option><option>Fiat</option><option>Ford</option><option>Hyundai</option><option>Kia</option><option>Mazda</option><option>Mercedes-Benz</option><option>Nissan</option><option>Opel</option><option>Peugeot</option><option>Renault</option><option>Seat</option><option>Škoda</option><option>Toyota</option><option>Volkswagen</option><option>Volvo</option><option>Andere</option>
+                </select>
+                <small class="field__error" id="err-marke" hidden>Bitte eine Marke wählen.</small>
+              </label>
+              <label class="field">
+                <span><b class="step">2</b>Modell</span>
+                <select id="f-modell" name="modell" required disabled aria-describedby="err-modell">
+                  <option value="">Erst Marke wählen</option>
+                </select>
+                <small class="field__error" id="err-modell" hidden>Bitte ein Modell wählen.</small>
+              </label>
+              <label class="field">
+                <span><b class="step">3</b>Baujahr</span>
+                <select id="f-jahr" name="jahr">
+                  <option value="">Baujahr (optional)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span><b class="step">4</b>Kraftstoff</span>
+                <select name="kraftstoff">
+                  <option value="">Kraftstoff (optional)</option>
+                  <option>Benzin</option><option>Diesel</option><option>Hybrid</option><option>Elektro</option><option>Autogas (LPG)</option>
+                </select>
+              </label>
+              <label class="field field--wide">
+                <span>Gesuchtes Teil</span>
+                <input id="f-teil" name="teil" type="text" placeholder="z. B. Bremsscheiben vorne" required autocomplete="off" aria-describedby="err-teil">
+                <small class="field__error" id="err-teil" hidden>Bitte das gesuchte Teil angeben.</small>
+              </label>
+              <button class="btn btn--neon finder__submit" type="submit">Teil anfragen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </form>
+
+          <!-- 2) HSN / TSN -->
+          <form class="finder__panel" id="panel-kba" role="tabpanel" aria-labelledby="tab-kba" data-mode="kba" novalidate hidden>
+            <div class="finder__kba">
+              <div class="finder__grid finder__grid--kba">
+                <label class="field">
+                  <span>HSN <small>Feld 2.1</small></span>
+                  <input id="f-hsn" name="hsn" type="text" inputmode="numeric" maxlength="4" placeholder="z. B. 0603" required autocomplete="off" aria-describedby="err-hsn" data-pattern="^[0-9]{4}$">
+                  <small class="field__error" id="err-hsn" hidden>4 Ziffern aus Feld 2.1.</small>
+                </label>
+                <label class="field">
+                  <span>TSN <small>Feld 2.2</small></span>
+                  <input id="f-tsn" name="tsn" type="text" maxlength="3" placeholder="z. B. BGU" required autocomplete="off" aria-describedby="err-tsn" data-pattern="^[A-Za-z0-9]{3}$" style="text-transform:uppercase">
+                  <small class="field__error" id="err-tsn" hidden>Die ersten 3 Zeichen aus Feld 2.2.</small>
+                </label>
+                <label class="field field--wide">
+                  <span>Gesuchtes Teil</span>
+                  <input id="f-teil-kba" name="teil" type="text" placeholder="z. B. Luftfilter" required autocomplete="off" aria-describedby="err-teil-kba">
+                  <small class="field__error" id="err-teil-kba" hidden>Bitte das gesuchte Teil angeben.</small>
+                </label>
+                <button class="btn btn--neon finder__submit" type="submit">Teil anfragen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              </div>
+              <figure class="kba-hint" aria-label="Wo stehen HSN und TSN?">
+                <div class="kba-doc" aria-hidden="true">
+                  <span class="kba-doc__title">Zulassungsbescheinigung Teil I</span>
+                  <span class="kba-doc__line"></span><span class="kba-doc__line kba-doc__line--short"></span>
+                  <span class="kba-doc__row"><b>2.1</b><i>0603</i></span>
+                  <span class="kba-doc__row"><b>2.2</b><i>BGU<em>…</em></i></span>
+                  <span class="kba-doc__line"></span>
+                </div>
+                <figcaption>HSN und TSN stehen im Fahrzeugschein in <b>Feld 2.1</b> und <b>Feld 2.2</b>. Bei der TSN zählen die ersten drei Zeichen.</figcaption>
+              </figure>
+            </div>
+          </form>
+
+          <!-- 3) Teilenummer -->
+          <form class="finder__panel" id="panel-nr" role="tabpanel" aria-labelledby="tab-nr" data-mode="nr" novalidate hidden>
+            <div class="finder__grid finder__grid--nr">
+              <label class="field field--wide">
+                <span>Teilenummer / OE-Nummer</span>
+                <input id="f-nr" name="nummer" type="text" placeholder="z. B. 1K0 615 301 AA" required autocomplete="off" aria-describedby="err-nr">
+                <small class="field__error" id="err-nr" hidden>Bitte eine Teilenummer angeben.</small>
+              </label>
+              <label class="field">
+                <span>Hersteller</span>
+                <input name="hersteller" type="text" placeholder="z. B. Bosch, ATE (optional)" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>Menge</span>
+                <input name="menge" type="number" min="1" max="99" value="1" inputmode="numeric">
+              </label>
+              <button class="btn btn--neon finder__submit" type="submit">Teil anfragen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </form>
+
           <p class="finder__hint" id="finderHint" role="alert" tabindex="-1"></p>
-        </form>
+        </div>
       </div>
     </section>
 

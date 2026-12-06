@@ -681,3 +681,102 @@ p { text-wrap: pretty; }
 
 /* Zahlen sauber ausrichten */
 .price, .countdown, .topbar { font-variant-numeric: tabular-nums; }
+
+/* =========================================================
+   Teilefinder v3: Tabs (Fahrzeug · HSN/TSN · Teilenummer),
+   Kategorie-Chips und Teileauswahl – im dunklen Thema
+   ========================================================= */
+.finder { padding: clamp(20px, 2.6vw, 32px); }
+.finder__head { align-items: flex-end; margin-bottom: 20px; }
+.finder__head .kicker { margin-bottom: 6px; }
+.finder__head h2 { font-style: normal; text-transform: none; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.03em; }
+.finder__note { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-dim); }
+.finder__note svg { width: 18px; height: 18px; fill: none; stroke: var(--neon); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Tabs als Segment-Schalter */
+.finder__tabs {
+  display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 5px; margin-bottom: 18px;
+  background: #0a0a0c; border: 1px solid var(--edge); border-radius: 14px; max-width: 100%;
+}
+.finder__tab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--text-dim); font: 600 14px/1 var(--font-body); cursor: pointer;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.finder__tab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.finder__tab:hover { color: #fff; }
+.finder__tab[aria-selected="true"] {
+  background: var(--surface-3); color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(61,255,154,.45), 0 0 16px rgba(61,255,154,.14);
+}
+.finder__tab[aria-selected="true"] svg { stroke: var(--neon); }
+
+/* Kategorie-Chips */
+.finder__cats-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.finder__cats-label { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); }
+.finder__cats-label small { letter-spacing: 0; text-transform: none; font-weight: 500; color: #7d7d86; }
+.finder__cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.finder__chip {
+  min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid #2a2a30; background: #0f0f11; color: var(--grey-2); font: 500 13.5px/1 var(--font-body);
+  transition: border-color .2s, color .2s, background .2s, box-shadow .2s;
+}
+.finder__chip:hover { border-color: #4a4a52; color: #fff; }
+.finder__chip[aria-pressed="true"] { background: rgba(61,255,154,.12); border-color: var(--neon); color: #fff; box-shadow: 0 0 12px rgba(61,255,154,.2); }
+
+/* Felder */
+.finder__grid { display: grid; gap: 14px; align-items: start; }
+.finder__grid--auto { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.finder__grid--auto .field--wide { grid-column: span 3; }
+.finder__grid--kba { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 2fr) auto; }
+.finder__grid--nr { grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, .5fr) auto; }
+.finder__grid--nr .field--wide { grid-column: auto; }
+.finder__submit { margin-top: 24px; white-space: nowrap; }
+.field select:disabled { opacity: .45; cursor: not-allowed; }
+.field span { display: inline-flex; align-items: center; gap: 6px; }
+.field span small { font-size: 11px; color: #7d7d86; letter-spacing: .02em; }
+.step {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--neon); color: #050506; font: 800 11px/1 var(--font-body); letter-spacing: 0;
+}
+.teil-select { height: 50px; width: 100%; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--neon); background: #0a0a0c; color: #fff; color-scheme: dark; box-shadow: 0 0 0 4px rgba(61,255,154,.1); }
+.teil-select + input { margin-top: 8px; }
+.teil-select.is-invalid { border-color: var(--red-2); }
+
+/* HSN/TSN mit Hilfe-Grafik */
+.finder__kba { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 22px; align-items: start; }
+.kba-hint { margin: 0; display: grid; gap: 10px; font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+.kba-hint b { color: #fff; }
+.kba-doc {
+  position: relative; display: grid; gap: 7px; padding: 14px 14px 16px; border-radius: 10px;
+  background: linear-gradient(160deg, #e9ecef, #cfd6dc); color: #1b1d22; box-shadow: 0 12px 24px -12px rgba(0,0,0,.8);
+}
+.kba-doc__title { font: 700 10px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: #3c424b; }
+.kba-doc__line { height: 6px; border-radius: 3px; background: rgba(27,29,34,.14); }
+.kba-doc__line--short { width: 60%; }
+.kba-doc__row { display: flex; align-items: center; gap: 8px; font: 600 12px/1 var(--font-body); }
+.kba-doc__row b { width: 26px; color: #3c424b; }
+.kba-doc__row i { font-style: normal; padding: 4px 8px; border-radius: 5px; background: #fff; outline: 2px solid var(--neon); box-shadow: 0 0 10px rgba(61,255,154,.6); letter-spacing: .06em; }
+.kba-doc__row em { font-style: normal; opacity: .35; }
+
+@media (max-width: 1080px) {
+  .finder__grid--auto, .finder__grid--kba, .finder__grid--nr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finder__grid--auto .field--wide, .finder__grid--kba .field--wide, .finder__grid--nr .field--wide { grid-column: span 2; }
+  .finder__grid .finder__submit { grid-column: span 2; margin-top: 4px; justify-self: start; }
+  .finder__kba { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .finder__tab svg { display: none; }
+}
+@media (max-width: 640px) {
+  .finder__grid--auto, .finder__grid--kba, .finder__grid--nr { grid-template-columns: 1fr; }
+  .finder__grid--auto .field--wide, .finder__grid--kba .field--wide, .finder__grid--nr .field--wide, .finder__grid .finder__submit { grid-column: auto; }
+  .finder__grid .finder__submit { width: 100%; }
+  .finder__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .finder__tab { justify-content: center; padding: 0 6px; gap: 5px; font-size: 12.5px; white-space: nowrap; }
+  .finder__tab svg { width: 15px; height: 15px; }
+  /* Kategorien in einer wischbaren Zeile statt vieler Reihen */
+  .finder__cats { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin-inline: -4px; padding-inline: 4px; scrollbar-width: none; }
+  .finder__cats::-webkit-scrollbar { display: none; }
+  .finder__chip { flex: none; }
+}
