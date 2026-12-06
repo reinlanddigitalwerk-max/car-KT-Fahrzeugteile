@@ -131,11 +131,12 @@
     if (reduce) { video.removeAttribute("autoplay"); video.pause(); setState(true); }
 
     video.addEventListener("ended", () => {
-      frame.classList.add("is-off");                 // Bild geht aus
+      frame.classList.add("is-off");                 // Bild und KT gehen aus
       clearTimeout(restartTimer);
       restartTimer = setTimeout(() => {
         video.currentTime = 0;
         frame.classList.remove("is-off");            // und wieder an
+        if (typeof igniteKTs === "function") igniteKTs();
         play();
       }, 1600);
     });
@@ -153,11 +154,24 @@
     }
   }
 
-  /* ---------- Intro: drei KT, dann der Text ---------- */
-  if (heroEl && !reduce) {
-    heroEl.classList.add("has-intro");
-    requestAnimationFrame(() => heroEl.classList.add("intro-run"));
-    setTimeout(() => heroEl.classList.add("intro-done"), 3600);
+  /* ---------- Drei KT: zünden von oben nach unten, dann der Text ---------- */
+  let ktTimer;
+  function igniteKTs() {
+    if (!heroEl) return;
+    heroEl.classList.remove("kts-run", "kts-on");
+    if (reduce) { heroEl.classList.add("kts-on"); return; }
+    void heroEl.offsetWidth;                       // Animation neu starten
+    heroEl.classList.add("kts-run");
+    clearTimeout(ktTimer);
+    ktTimer = setTimeout(() => heroEl.classList.add("kts-on"), 3000);
+  }
+  if (heroEl) {
+    if (reduce) heroEl.classList.add("kts-on");
+    else {
+      heroEl.classList.add("has-intro");
+      requestAnimationFrame(igniteKTs);
+      setTimeout(() => heroEl.classList.add("intro-done"), 3000);
+    }
   }
 
   /* ---------- Mobiles Menü ---------- */

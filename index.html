@@ -110,19 +110,22 @@
     <!-- ===== Hero: Video-Bühne (Düsseldorf, Rheinkniebrücke) ===== -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__frame">
-        <video class="hero__video" id="heroVideo" autoplay muted playsinline preload="auto" poster="assets/video/hero-poster.jpg" aria-hidden="true">
-          <source src="assets/video/hero-960.mp4" type="video/mp4" media="(max-width: 760px)">
-          <source src="assets/video/hero-1920.mp4" type="video/mp4">
-        </video>
-        <div class="hero__shade" aria-hidden="true"></div>
+        <div class="hero__media">
+          <video class="hero__video" id="heroVideo" autoplay muted playsinline preload="auto" poster="assets/video/hero-poster.jpg" aria-hidden="true">
+            <source src="assets/video/hero-960.mp4" type="video/mp4" media="(max-width: 760px)">
+            <source src="assets/video/hero-1920.mp4" type="video/mp4">
+          </video>
+          <div class="hero__shade" aria-hidden="true"></div>
 
-        <div class="hero__content">
-          <!-- Intro: drei KT leuchten nacheinander auf, danach erscheint der Text -->
-          <div class="hero__intro" aria-hidden="true">
+          <!-- Drei KT am linken Rand: zünden nacheinander wie Xenon und bleiben stehen -->
+          <div class="hero__kts" aria-hidden="true">
             <span class="kt kt--green">KT</span>
             <span class="kt kt--red">KT</span>
             <span class="kt kt--violet">KT</span>
           </div>
+        </div>
+
+        <div class="hero__content">
 
           <div class="hero__text">
             <p class="eyebrow"><span class="dot"></span> Fahrzeugteile &amp; Zubehör in Düsseldorf</p>
@@ -131,10 +134,7 @@
             </h1>
             <p class="hero__lead">Alle Teile. Alle Marken. Ein Shop. – Original- und Qualitätsersatzteile zum Bestpreis, persönlich beraten.</p>
             <a class="hero__order" href="#teilefinder">
-              <span class="hero__order-label">
-                <small>Kaufteile GmbH · Düsseldorf</small>
-                Bestell jetzt dein Teil
-              </span>
+              <span class="hero__order-label">Bestell jetzt dein Teil</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </div>

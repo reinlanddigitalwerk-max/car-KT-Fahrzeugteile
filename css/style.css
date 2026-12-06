@@ -152,7 +152,7 @@ button, input, select { font: inherit; }
     linear-gradient(0deg, rgba(5,5,6,.75) 0%, rgba(5,5,6,0) 45%);
 }
 .hero__content {
-  position: absolute; left: clamp(24px, 5vw, 72px); bottom: clamp(24px, 5vw, 64px);
+  position: absolute; left: calc(clamp(18px, 3vw, 44px) + clamp(30px, 3.4vw, 54px) * 1.6 + clamp(20px, 3vw, 48px)); bottom: clamp(24px, 5vw, 64px);
   max-width: min(560px, 60%); z-index: 2;
 }
 .hero__toggle {
@@ -195,35 +195,46 @@ button, input, select { font: inherit; }
 .hero__video { transition: opacity .9s ease, filter .9s ease; }
 .hero__frame.is-off .hero__video { opacity: 0; filter: brightness(.4); }
 
-/* ---------- Intro: drei KT ----------
-   Leuchten nacheinander wie Scheinwerfer (Grün, Rot, Violett),
-   danach blendet der Text ein. Ohne JS oder mit „Bewegung reduzieren“
-   ist sofort der Text zu sehen. */
-.hero__intro { display: none; }
-.has-intro .hero__intro {
-  display: flex; flex-direction: column; gap: .02em; position: absolute; left: 0; bottom: 0;
-  font-family: var(--font-head); font-weight: 900; font-size: clamp(64px, 9vw, 132px); line-height: .92; letter-spacing: -.02em;
-  transition: opacity .7s ease, transform .7s var(--ease);
+/* ---------- Drei KT am linken Rand ----------
+   Stehen untereinander mit Abstand über die Höhe des Films. Zünden von
+   oben nach unten wie Xenon: kurzes Flackern, dann ruhiges Licht mit
+   wenig Schein. Gehen mit dem Film aus und beim Neustart wieder an. */
+.hero__media { position: absolute; inset: 0; z-index: 0; }
+.hero__kts {
+  position: absolute; z-index: 1; left: clamp(18px, 3vw, 44px); top: clamp(22px, 7%, 64px); bottom: clamp(22px, 7%, 64px);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  font-family: var(--font-head); font-weight: 900; font-size: clamp(30px, 3.4vw, 54px); line-height: 1; letter-spacing: -.01em;
+  pointer-events: none;
 }
-.kt { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.14); }
-.kt--green  { --kt: #3dff9a; --kt-core: #eafff3; --kt-glow: rgba(61,255,154,.55); }
-.kt--red    { --kt: #ff4d5a; --kt-core: #ffe9eb; --kt-glow: rgba(255,77,90,.5); }
-.kt--violet { --kt: #a77bff; --kt-core: #f2ebff; --kt-glow: rgba(167,123,255,.55); }
-.intro-run .kt { animation: ktIgnite 1.1s steps(1, end) forwards; }
-.intro-run .kt--green  { animation-delay: .35s; }
-.intro-run .kt--red    { animation-delay: .85s; }
-.intro-run .kt--violet { animation-delay: 1.35s; }
-@keyframes ktIgnite {
-  0%   { color: transparent; text-shadow: none; }
-  10%  { color: var(--kt); -webkit-text-stroke-color: transparent; text-shadow: 0 0 2px var(--kt-core), 0 0 14px var(--kt), 0 0 40px var(--kt-glow); }
-  18%  { color: transparent; -webkit-text-stroke-color: rgba(255,255,255,.14); text-shadow: none; }
-  30%  { color: var(--kt); -webkit-text-stroke-color: transparent; text-shadow: 0 0 2px var(--kt-core), 0 0 10px var(--kt); }
-  38%  { color: transparent; -webkit-text-stroke-color: rgba(255,255,255,.14); text-shadow: none; }
-  52%, 100% { color: var(--kt); -webkit-text-stroke-color: transparent;
-              text-shadow: 0 0 2px var(--kt-core), 0 0 12px var(--kt), 0 0 34px var(--kt-glow), 0 0 70px var(--kt-glow); }
+.kt { color: rgba(255,255,255,.06); -webkit-text-stroke: 1px rgba(255,255,255,.16); transition: color .6s, text-shadow .6s, opacity .8s; }
+.kt--green  { --kt: #4dffa6; }
+.kt--red    { --kt: #ff5a64; }
+.kt--violet { --kt: #b08cff; }
+.kts-on .kt {
+  color: var(--kt); -webkit-text-stroke-color: transparent;
+  text-shadow: 0 0 1px rgba(255,255,255,.7), 0 0 8px color-mix(in srgb, var(--kt) 45%, transparent);
 }
+.kts-run .kt { animation: ktXenon 1s linear both; }
+.kts-run .kt--green  { animation-delay: .3s; }
+.kts-run .kt--red    { animation-delay: 1.1s; }
+.kts-run .kt--violet { animation-delay: 1.9s; }
+/* Xenon-Zündung: schnelles Flackern (weißblau), dann Farbe */
+@keyframes ktXenon {
+  0%   { color: rgba(255,255,255,.06); -webkit-text-stroke-color: rgba(255,255,255,.16); text-shadow: none; }
+  6%   { color: #f4f8ff; -webkit-text-stroke-color: transparent; text-shadow: 0 0 6px rgba(200,220,255,.6); }
+  11%  { color: rgba(255,255,255,.06); -webkit-text-stroke-color: rgba(255,255,255,.16); text-shadow: none; }
+  18%  { color: #f4f8ff; -webkit-text-stroke-color: transparent; text-shadow: 0 0 4px rgba(200,220,255,.5); }
+  23%  { color: rgba(255,255,255,.06); -webkit-text-stroke-color: rgba(255,255,255,.16); text-shadow: none; }
+  30%  { color: #dfe9ff; -webkit-text-stroke-color: transparent; text-shadow: 0 0 6px rgba(200,220,255,.5); }
+  36%  { color: rgba(255,255,255,.3); text-shadow: none; }
+  44%  { color: #eef3ff; -webkit-text-stroke-color: transparent; text-shadow: 0 0 6px rgba(200,220,255,.5); }
+  100% { color: var(--kt); -webkit-text-stroke-color: transparent;
+         text-shadow: 0 0 1px rgba(255,255,255,.7), 0 0 8px color-mix(in srgb, var(--kt) 45%, transparent); }
+}
+.hero__frame.is-off .kt { opacity: .15; }
+
+/* Text erscheint, nachdem die drei KT an sind */
 .has-intro .hero__text > * { opacity: 0; transform: translateY(16px); }
-.intro-done .hero__intro { opacity: 0; transform: translateY(-14px) scale(.98); pointer-events: none; }
 .intro-done .hero__text > * { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s var(--ease); }
 .intro-done .hero__text > :nth-child(2) { transition-delay: .12s; }
 .intro-done .hero__text > :nth-child(3) { transition-delay: .24s; }
@@ -232,8 +243,8 @@ button, input, select { font: inherit; }
 /* ---------- Bestell-Box: groß, leuchtend ---------- */
 .hero__order {
   position: relative; overflow: hidden; isolation: isolate;
-  margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 22px;
-  width: min(100%, 540px); padding: 20px 24px; border-radius: 18px;
+  margin-top: 26px; display: inline-flex; align-items: center; gap: 14px;
+  max-width: 100%; padding: 10px 10px 10px 20px; border-radius: 14px; white-space: nowrap;
   background: linear-gradient(135deg, rgba(20,22,24,.85), rgba(10,12,12,.75));
   border: 1px solid rgba(61,255,154,.55);
   box-shadow: 0 0 0 1px rgba(61,255,154,.12) inset, 0 0 18px rgba(61,255,154,.35), 0 0 46px rgba(61,255,154,.18);
@@ -247,12 +258,10 @@ button, input, select { font: inherit; }
   transform: translateX(-120%); animation: orderSheen 3.6s ease-in-out infinite;
 }
 .hero__order-label {
-  display: flex; flex-direction: column; gap: 4px;
-  font-family: var(--font-head); font-weight: 900; font-size: clamp(20px, 2vw, 26px); letter-spacing: .01em; text-transform: uppercase; color: #fff;
+  font-family: var(--font-head); font-weight: 800; font-size: clamp(14px, 1.3vw, 17px); letter-spacing: .04em; text-transform: uppercase; color: #fff;
 }
-.hero__order-label small { font-family: var(--font-body); font-weight: 600; font-size: 12px; letter-spacing: .12em; color: var(--neon); text-shadow: 0 0 8px rgba(61,255,154,.5); }
 .hero__order svg {
-  flex: none; width: 46px; height: 46px; padding: 11px; border-radius: 50%;
+  flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 10px;
   background: var(--neon); stroke: #050506; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
   box-shadow: var(--xenon-box); transition: transform .25s var(--ease);
 }
@@ -429,11 +438,11 @@ button, input, select { font: inherit; }
 @media (max-width: 760px) {
   .hero { padding-block: 12px 40px; }
   .hero__frame { aspect-ratio: auto; max-height: none; min-height: 0; border-radius: 18px; }
-  .hero__video { position: relative; inset: auto; display: block; aspect-ratio: 16 / 10; height: auto; }
-  .hero__shade { display: none; }
+  .hero__media { position: relative; inset: auto; aspect-ratio: 16 / 10; }
+  .hero__shade { background: linear-gradient(90deg, rgba(5,5,6,.6), rgba(5,5,6,0) 35%); }
+  .hero__kts { top: 14px; bottom: 14px; left: 14px; font-size: 26px; }
   .hero__content { position: relative; left: auto; bottom: auto; max-width: none; padding: 22px 20px 26px; }
-  .has-intro .hero__intro { left: 20px; bottom: 26px; }
-  .hero__order { width: 100%; }
+  .hero__order { width: auto; }
   .hero__toggle { top: 12px; right: 12px; bottom: auto; }
 }
 @media (max-width: 1080px) {
