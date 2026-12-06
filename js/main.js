@@ -136,7 +136,6 @@
       restartTimer = setTimeout(() => {
         video.currentTime = 0;
         frame.classList.remove("is-off");            // und wieder an
-        if (typeof igniteKTs === "function") igniteKTs();
         play();
       }, 1600);
     });
@@ -154,22 +153,17 @@
     }
   }
 
-  /* ---------- Drei KT: zünden von oben nach unten, dann der Text ---------- */
-  let ktTimer;
-  function igniteKTs() {
-    if (!heroEl) return;
-    heroEl.classList.remove("kts-run", "kts-on");
-    if (reduce) { heroEl.classList.add("kts-on"); return; }
-    void heroEl.offsetWidth;                       // Animation neu starten
-    heroEl.classList.add("kts-run");
-    clearTimeout(ktTimer);
-    ktTimer = setTimeout(() => heroEl.classList.add("kts-on"), 1700);
-  }
+  /* ---------- Intro ----------
+     Sofort: drei KT an der Stelle des Textes, schnell nacheinander
+     gezündet wie Xenon. Nach ~2 s gehen sie aus, der Film läuft weiter,
+     danach erscheint der Text. Nur beim ersten Aufruf. */
   if (heroEl) {
-    if (reduce) heroEl.classList.add("kts-on", "intro-done");
+    if (reduce) heroEl.classList.add("kts-out", "intro-done");
     else {
-      requestAnimationFrame(igniteKTs);
-      setTimeout(() => heroEl.classList.add("intro-done"), 1700);   // Text erst nach den drei KT
+      heroEl.classList.add("kts-run");
+      setTimeout(() => heroEl.classList.add("kts-on"), 900);
+      setTimeout(() => heroEl.classList.add("kts-out"), 2000);
+      setTimeout(() => heroEl.classList.add("intro-done"), 3200);
     }
   }
 
