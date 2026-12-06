@@ -133,6 +133,16 @@
     }
   }
 
+  /* ---------- Logo / „Start“: ganz nach oben ----------
+     Der Header ist „sticky“, ein Sprung auf #top würde deshalb nichts tun. */
+  document.querySelectorAll('a[href="#top"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    });
+  });
+
   /* ---------- Mobiles Menü ---------- */
   const burger = $("#burger"), nav = $("#nav");
   if (burger && nav) {
