@@ -194,7 +194,7 @@ button, input, select { font: inherit; }
 .hero__lead { margin-top: 18px; max-width: 470px; color: var(--grey-2); font-size: 17px; }
 
 /* Video aus/an zwischen zwei Durchläufen */
-.hero__video { transition: opacity .9s ease, filter .9s ease; }
+.hero__video { transition: opacity .35s ease, filter .35s ease; }
 .hero__frame.is-off .hero__video { opacity: 0; filter: brightness(.4); }
 
 /* ---------- Drei KT am linken Rand ----------
@@ -210,18 +210,24 @@ button, input, select { font: inherit; }
   pointer-events: none; transition: opacity .6s ease, transform .6s var(--ease);
 }
 .kts-out .hero__kts { opacity: 0; transform: translateY(-12px); }
+/* Wiederholung bei jedem Neustart des Films: schneller und leicht (nur CSS) */
+.kts-fast.kts-run .kt { animation-duration: .38s; }
+.kts-fast.kts-run .kt--green { animation-delay: 0s; }
+.kts-fast.kts-run .kt--red   { animation-delay: .1s; }
+.kts-fast.kts-run .kt--white { animation-delay: .2s; }
+.kts-fast .hero__text > * { transition-duration: .4s; }
 .kt { color: rgba(255,255,255,.06); -webkit-text-stroke: 1px rgba(255,255,255,.16); transition: color .6s, text-shadow .6s, opacity .8s; }
 .kt--green  { --kt: #4dffa6; }
 .kt--red    { --kt: #ff5a64; }
-.kt--violet { --kt: #b08cff; }
+.kt--white  { --kt: #f4f6fa; }
 .kts-on .kt {
   color: var(--kt); -webkit-text-stroke-color: transparent;
   text-shadow: 0 0 1px rgba(255,255,255,.7), 0 0 8px color-mix(in srgb, var(--kt) 45%, transparent);
 }
-.kts-run .kt { animation: ktXenon .55s linear both; }
+.kts-run .kt { animation: ktXenon .45s linear both; }
 .kts-run .kt--green  { animation-delay: 0s; }
-.kts-run .kt--red    { animation-delay: .16s; }
-.kts-run .kt--violet { animation-delay: .32s; }
+.kts-run .kt--red    { animation-delay: .12s; }
+.kts-run .kt--white  { animation-delay: .24s; }
 /* Xenon-Zündung: schnelles Flackern (weißblau), dann Farbe */
 @keyframes ktXenon {
   0%   { color: rgba(255,255,255,.06); -webkit-text-stroke-color: rgba(255,255,255,.16); text-shadow: none; }

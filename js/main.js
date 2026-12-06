@@ -61,26 +61,49 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const heroEl = $(".hero"), frame = $(".hero__frame");
   const video = $("#heroVideo"), vToggle = $("#heroToggle");
+  // Kurze, schnelle KT-Wiederholung bei jedem Neustart des Films
+  let replayTimers = [];
+  function replayIntro() {
+    if (!heroEl || reduce) return;
+    replayTimers.forEach(clearTimeout);
+    heroEl.classList.remove("intro-done", "kts-out", "kts-on", "kts-run");
+    heroEl.classList.add("kts-fast");
+    void heroEl.offsetWidth;
+    heroEl.classList.add("kts-run");
+    replayTimers = [
+      setTimeout(() => heroEl.classList.add("kts-on"), 450),
+      setTimeout(() => heroEl.classList.add("kts-out"), 1000),
+      setTimeout(() => heroEl.classList.add("intro-done"), 1400),
+    ];
+  }
+
   if (video && vToggle && frame) {
     let userPaused = reduce, inView = true, restartTimer;
     const setState = (paused) => {
       vToggle.setAttribute("aria-pressed", String(paused));
       vToggle.setAttribute("aria-label", paused ? "Video abspielen" : "Video pausieren");
     };
+    // Beim Zurückscrollen genau dort weiter, wo der Film angehalten hat
+    let lastTime = 0;
+    video.addEventListener("pause", () => { if (!video.ended) lastTime = video.currentTime; });
     const play = () => {
       if (userPaused || !inView || frame.classList.contains("is-off")) return;
+      if (lastTime > 0 && video.currentTime < lastTime - 0.25) video.currentTime = lastTime;
       const p = video.play(); if (p && p.catch) p.catch(() => setState(true));
     };
     if (reduce) { video.removeAttribute("autoplay"); video.pause(); setState(true); }
+    else play();                                   // sofort losfahren
 
     video.addEventListener("ended", () => {
       frame.classList.add("is-off");                 // Bild und KT gehen aus
       clearTimeout(restartTimer);
       restartTimer = setTimeout(() => {
         video.currentTime = 0;
+        lastTime = 0;
         frame.classList.remove("is-off");            // und wieder an
+        replayIntro();                               // KT kurz und schnell
         play();
-      }, 1600);
+      }, 500);                                     // nach einer halben Sekunde fährt das Auto wieder
     });
     vToggle.addEventListener("click", () => {
       userPaused = !video.paused || frame.classList.contains("is-off") ? true : false;
@@ -104,9 +127,9 @@
     if (reduce) heroEl.classList.add("kts-out", "intro-done");
     else {
       heroEl.classList.add("kts-run");
-      setTimeout(() => heroEl.classList.add("kts-on"), 900);
-      setTimeout(() => heroEl.classList.add("kts-out"), 2000);
-      setTimeout(() => heroEl.classList.add("intro-done"), 3200);
+      setTimeout(() => heroEl.classList.add("kts-on"), 700);
+      setTimeout(() => heroEl.classList.add("kts-out"), 1400);
+      setTimeout(() => heroEl.classList.add("intro-done"), 1900);
     }
   }
 
