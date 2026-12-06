@@ -110,23 +110,33 @@
     <!-- ===== Hero: Video-Bühne (Düsseldorf, Rheinkniebrücke) ===== -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__frame">
-        <video class="hero__video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/video/hero-poster.jpg" aria-hidden="true">
+        <video class="hero__video" id="heroVideo" autoplay muted playsinline preload="auto" poster="assets/video/hero-poster.jpg" aria-hidden="true">
           <source src="assets/video/hero-960.mp4" type="video/mp4" media="(max-width: 760px)">
           <source src="assets/video/hero-1920.mp4" type="video/mp4">
         </video>
         <div class="hero__shade" aria-hidden="true"></div>
 
         <div class="hero__content">
-          <p class="eyebrow"><span class="dot"></span> Fahrzeugteile &amp; Zubehör in Düsseldorf</p>
-          <h1 id="hero-title" class="hero__title">
-            Stark in Teilen.<br><span class="outline">Stark im Service.</span>
-          </h1>
-          <p class="hero__lead">Alle Teile. Alle Marken. Ein Shop. – Original- und Qualitätsersatzteile zum Bestpreis, persönlich beraten.</p>
-          <div class="hero__cta">
-            <a class="btn btn--red" href="#teilefinder">Jetzt Teil finden
+          <!-- Intro: drei KT leuchten nacheinander auf, danach erscheint der Text -->
+          <div class="hero__intro" aria-hidden="true">
+            <span class="kt kt--green">KT</span>
+            <span class="kt kt--red">KT</span>
+            <span class="kt kt--violet">KT</span>
+          </div>
+
+          <div class="hero__text">
+            <p class="eyebrow"><span class="dot"></span> Fahrzeugteile &amp; Zubehör in Düsseldorf</p>
+            <h1 id="hero-title" class="hero__title">
+              Stark in Teilen.<br><span class="outline">Stark im Service.</span>
+            </h1>
+            <p class="hero__lead">Alle Teile. Alle Marken. Ein Shop. – Original- und Qualitätsersatzteile zum Bestpreis, persönlich beraten.</p>
+            <a class="hero__order" href="#teilefinder">
+              <span class="hero__order-label">
+                <small>Kaufteile GmbH · Düsseldorf</small>
+                Bestell jetzt dein Teil
+              </span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-            <a class="btn btn--ghost" href="tel:+491725187388">0172 / 518 73 88</a>
           </div>
         </div>
 

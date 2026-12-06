@@ -111,29 +111,53 @@
   }
 
   /* ---------- Hero-Video ----------
-     Läuft stumm in Schleife; Pause-Knopf (WCAG 2.2.2), bei
-     „Bewegung reduzieren“ nur Standbild, außerhalb des Bildes pausiert. */
+     Spielt einmal durch, geht kurz aus und startet von selbst neu.
+     Sobald man wegscrollt (weniger als die Hälfte sichtbar), pausiert es –
+     das spart Akku und hält die Seite flüssig. Pause-Knopf (WCAG 2.2.2),
+     bei „Bewegung reduzieren“ nur das Standbild. */
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const heroEl = $(".hero"), frame = $(".hero__frame");
   const video = $("#heroVideo"), vToggle = $("#heroToggle");
-  if (video && vToggle) {
-    let userPaused = reduce;
+  if (video && vToggle && frame) {
+    let userPaused = reduce, inView = true, restartTimer;
     const setState = (paused) => {
       vToggle.setAttribute("aria-pressed", String(paused));
       vToggle.setAttribute("aria-label", paused ? "Video abspielen" : "Video pausieren");
     };
-    const play = () => { const p = video.play(); if (p && p.catch) p.catch(() => setState(true)); };
+    const play = () => {
+      if (userPaused || !inView || frame.classList.contains("is-off")) return;
+      const p = video.play(); if (p && p.catch) p.catch(() => setState(true));
+    };
     if (reduce) { video.removeAttribute("autoplay"); video.pause(); setState(true); }
+
+    video.addEventListener("ended", () => {
+      frame.classList.add("is-off");                 // Bild geht aus
+      clearTimeout(restartTimer);
+      restartTimer = setTimeout(() => {
+        video.currentTime = 0;
+        frame.classList.remove("is-off");            // und wieder an
+        play();
+      }, 1600);
+    });
     vToggle.addEventListener("click", () => {
-      userPaused = !video.paused ? true : false;
-      if (userPaused) video.pause(); else play();
+      userPaused = !video.paused || frame.classList.contains("is-off") ? true : false;
+      if (userPaused) { video.pause(); clearTimeout(restartTimer); frame.classList.remove("is-off"); }
+      else play();
       setState(userPaused);
     });
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([en]) => {
-        if (userPaused) return;
-        if (en.isIntersecting) play(); else video.pause();
-      }, { threshold: 0.1 }).observe(video);
+        inView = en.intersectionRatio >= 0.5;
+        if (inView) play(); else video.pause();
+      }, { threshold: [0, 0.5, 1] }).observe(frame);
     }
+  }
+
+  /* ---------- Intro: drei KT, dann der Text ---------- */
+  if (heroEl && !reduce) {
+    heroEl.classList.add("has-intro");
+    requestAnimationFrame(() => heroEl.classList.add("intro-run"));
+    setTimeout(() => heroEl.classList.add("intro-done"), 3600);
   }
 
   /* ---------- Mobiles Menü ---------- */
