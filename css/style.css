@@ -204,7 +204,7 @@ button, input, select { font: inherit; }
 .hero__media { position: absolute; inset: 0; z-index: 0; }
 .hero__kts {
   position: absolute; z-index: 3; left: 0; bottom: 0;
-  display: flex; flex-direction: column; align-items: flex-start; gap: .04em;
+  display: flex; flex-direction: column; align-items: flex-start; gap: .32em;
   font-family: var(--font-body); font-weight: 800; font-style: italic; font-synthesis: style; font-size: clamp(64px, 8.6vw, 144px); line-height: .9; letter-spacing: -.02em;
   padding-right: .12em; /* Platz für die Neigung */
   pointer-events: none; transition: opacity .6s ease, transform .6s var(--ease);
