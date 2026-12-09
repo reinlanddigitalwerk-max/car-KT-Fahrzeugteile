@@ -438,6 +438,13 @@
     });
   }
 
+  // WhatsApp-Links ohne Formular: vorbereitete Nachricht in der Sprache der Seite
+  onLang(() => {
+    document.querySelectorAll("a[data-wa-text]").forEach((a) => {
+      a.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t(a.dataset.waText))}`;
+    });
+  });
+
   // Sprache anwenden (füllt auch Kategorien, Chips und Listen)
   applyLang(lang);
 

@@ -69,6 +69,7 @@ window.KT_I18N = {
     "part.type": "Teil eingeben",
     "msg.hello": "Hallo Kaufteile, ich suche folgendes Teil:",
     "msg.helloNr": "Hallo Kaufteile, ich suche ein Teil nach Nummer:",
+    "msg.question": "Hallo Kaufteile, ich habe eine Frage zu einem Ersatzteil:",
     "msg.part": "Teil", "msg.vehicle": "Fahrzeug", "msg.year": "Baujahr", "msg.fuel": "Kraftstoff",
     "msg.nr": "Teilenummer", "msg.maker": "Hersteller", "msg.qty": "Menge",
 
@@ -171,6 +172,7 @@ window.KT_I18N = {
     "part.type": "Enter part",
     "msg.hello": "Hello Kaufteile, I'm looking for this part:",
     "msg.helloNr": "Hello Kaufteile, I'm looking for a part by number:",
+    "msg.question": "Hello Kaufteile, I have a question about a spare part:",
     "msg.part": "Part", "msg.vehicle": "Vehicle", "msg.year": "Year", "msg.fuel": "Fuel",
     "msg.nr": "Part number", "msg.maker": "Manufacturer", "msg.qty": "Quantity",
 
@@ -273,6 +275,7 @@ window.KT_I18N = {
     "part.type": "Parçayı yaz",
     "msg.hello": "Merhaba Kaufteile, şu parçayı arıyorum:",
     "msg.helloNr": "Merhaba Kaufteile, numaraya göre bir parça arıyorum:",
+    "msg.question": "Merhaba Kaufteile, bir yedek parça hakkında sorum var:",
     "msg.part": "Parça", "msg.vehicle": "Araç", "msg.year": "Model yılı", "msg.fuel": "Yakıt",
     "msg.nr": "Parça numarası", "msg.maker": "Üretici", "msg.qty": "Adet",
 
@@ -375,6 +378,7 @@ window.KT_I18N = {
     "part.type": "اكتب اسم القطعة",
     "msg.hello": "مرحباً Kaufteile، أبحث عن القطعة التالية:",
     "msg.helloNr": "مرحباً Kaufteile، أبحث عن قطعة حسب الرقم:",
+    "msg.question": "مرحباً Kaufteile، عندي سؤال عن قطعة غيار:",
     "msg.part": "القطعة", "msg.vehicle": "السيارة", "msg.year": "سنة الصنع", "msg.fuel": "الوقود",
     "msg.nr": "رقم القطعة", "msg.maker": "الشركة المصنّعة", "msg.qty": "الكمية",
 
