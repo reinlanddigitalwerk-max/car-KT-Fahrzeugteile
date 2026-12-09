@@ -854,3 +854,13 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
 }
 /* Logo-Wortmarke (SVG-Text) immer links-nach-rechts, sonst verrutscht sie in RTL */
 .logo, .logo text { direction: ltr; unicode-bidi: isolate; }
+
+/* ---------- Marken-Laufband mit Logos (grau, beim Überfahren weiß) ---------- */
+.brands { padding: 30px 0; }
+.brands__track { gap: clamp(44px, 6vw, 84px); align-items: center; }
+.brands__track .brand-logo { display: inline-flex; align-items: center; color: #6e6e78; transition: color .25s, transform .25s var(--ease); }
+.brands__track .brand-logo::after { content: none; }
+.brands__track .brand-logo svg { display: block; width: clamp(34px, 3.2vw, 46px); height: clamp(34px, 3.2vw, 46px); fill: currentColor; }
+.brands__track .brand-logo:hover { color: #fff; transform: scale(1.08); }
+.brands__track .brand-logo--wide svg { transform: scale(1.5); }
+.brands__track .brand-logo--wide { margin-inline: 8px; }

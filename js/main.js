@@ -111,10 +111,16 @@
 
   /* ---------- Marken-Laufband ---------- */
   const BRANDS = ["Volkswagen", "Audi", "BMW", "Mercedes-Benz", "Opel", "Ford", "Škoda", "Seat", "Renault", "Peugeot", "Toyota", "Hyundai", "Kia", "Fiat", "Volvo", "Dacia"];
+  const LOGOS = window.KT_BRAND_LOGOS || {};
+  const WIDE = new Set(["Audi", "Opel", "Ford", "Hyundai", "Kia", "Dacia"]);   // flache Logos etwas größer, damit alle gleich wirken
   const track = $("#brandsTrack");
   if (track) {
-    const row = BRANDS.map((b) => `<span>${b}</span>`).join("");
-    track.innerHTML = row + row.replace(/<span>/g, '<span aria-hidden="true">');
+    // Logo statt Name (grau, beim Überfahren weiß); ohne Logo-Daten bleibt der Name
+    const item = (b, hidden) => LOGOS[b]
+      ? `<span class="brand-logo${WIDE.has(b) ? " brand-logo--wide" : ""}"${hidden ? ' aria-hidden="true"' : ""} title="${b}"><svg viewBox="0 0 24 24" role="img" aria-label="${b}"${hidden ? ' aria-hidden="true"' : ""}><path d="${LOGOS[b]}"/></svg></span>`
+      : `<span class="brand-name"${hidden ? ' aria-hidden="true"' : ""}>${b}</span>`;
+    const row = (hidden) => BRANDS.map((b) => item(b, hidden)).join("");
+    track.innerHTML = row(false) + row(true);   // doppelt für das nahtlose Laufband
   }
 
   /* ---------- Hero-Video ----------
