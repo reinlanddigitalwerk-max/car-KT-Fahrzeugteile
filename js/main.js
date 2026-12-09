@@ -1,4 +1,4 @@
-/* KT-Fahrzeugteile – Interaktionen */
+/* Kaufteile GmbH – Interaktionen */
 (() => {
   "use strict";
 
@@ -18,37 +18,96 @@
   };
   const svg = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 
-  /* ---------- Kategorien ---------- */
-  const CATS = [
-    ["brake", "Bremsen", "Scheiben, Beläge, Sättel & Bremsflüssigkeit"],
-    ["engine", "Motor", "Zahnriemen, Dichtungen, Zündkerzen, Kolben"],
-    ["filter", "Filter & Öl", "Öl-, Luft-, Kraftstoff- & Innenraumfilter"],
-    ["light", "Beleuchtung", "Xenon-Brenner, LED, Scheinwerfer & Leuchten"],
-    ["suspension", "Fahrwerk", "Stoßdämpfer, Federn, Querlenker, Koppelstangen"],
-    ["wheel", "Räder & Reifen", "Felgen, Radlager, Radschrauben"],
-    ["clutch", "Kupplung & Antrieb", "Kupplungssätze, Antriebswellen, Lager"],
-    ["electric", "Elektrik", "Batterien, Lichtmaschinen, Anlasser, Sensoren"],
-  ];
-  // Teile je Kategorie – Auswahl im Teilefinder nach Klick auf eine Kategorie
-  const PARTS = {
-    "Bremsen": ["Bremsscheiben vorne", "Bremsscheiben hinten", "Bremsbeläge vorne", "Bremsbeläge hinten", "Bremssattel", "Bremstrommel", "Bremsbacken", "Bremsschlauch", "Bremsflüssigkeit", "Handbremsseil"],
-    "Motor": ["Zahnriemensatz", "Wasserpumpe", "Steuerkettensatz", "Zündkerzen", "Zündspule", "Zylinderkopfdichtung", "Ventildeckeldichtung", "Kolben / Kolbenringe", "Motorlager", "Thermostat", "Keilrippenriemen"],
-    "Filter & Öl": ["Ölfilter", "Luftfilter", "Kraftstofffilter", "Innenraumfilter", "Motoröl", "Getriebeöl", "Inspektionspaket"],
-    "Beleuchtung": ["Xenon-Brenner", "LED-Leuchtmittel", "Halogenlampe", "Scheinwerfer", "Rückleuchte", "Nebelscheinwerfer", "Blinker", "Kennzeichenleuchte"],
-    "Fahrwerk": ["Stoßdämpfer vorne", "Stoßdämpfer hinten", "Fahrwerksfeder", "Querlenker", "Koppelstange", "Spurstangenkopf", "Traggelenk", "Domlager"],
-    "Räder & Reifen": ["Alufelgen", "Stahlfelgen", "Radlager", "Radnabe", "Radschrauben", "Radmuttern", "RDKS-Sensor", "Reifen"],
-    "Kupplung & Antrieb": ["Kupplungssatz", "Zweimassenschwungrad", "Kupplungsnehmerzylinder", "Antriebswelle", "Gelenkwelle", "Achsmanschette", "Getriebelager"],
-    "Elektrik": ["Autobatterie", "Lichtmaschine", "Anlasser", "Lambdasonde", "ABS-Sensor", "Glühkerzen", "Kurbelwellensensor", "Sicherungen & Relais"],
+  /* ---------- Sprachen (DE · EN · TR · AR) ----------
+     Texte stehen in js/i18n.js. Gewählte Sprache wird im Browser gemerkt;
+     ?lang=xx in der Adresse geht vor. Arabisch schaltet auf rechts-nach-links. */
+  const I18N = window.KT_I18N || { de: {} };
+  const CATS_T = window.KT_CATS || {};
+  const PARTS_T = window.KT_PARTS || {};
+  const LANGS = ["de", "en", "tr", "ar"];
+  const LANG_NAMES = { de: "Deutsch", en: "English", tr: "Türkçe", ar: "العربية" };
+  const store = {
+    get() { try { return localStorage.getItem("kt-lang"); } catch (_) { return null; } },
+    set(v) { try { localStorage.setItem("kt-lang", v); } catch (_) {} },
   };
-  const cats = $("#cats");
-  if (cats) {
-    cats.innerHTML = CATS.map(([icon, title, text]) => `
-      <a class="cat reveal" href="#teilefinder" data-cat="${title}">
-        <span class="cat__icon">${svg(ICON[icon])}</span>
-        <h3>${title}</h3>
-        <p>${text}</p>
-      </a>`).join("");
+  const pickLang = () => {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q && LANGS.includes(q)) return q;
+    const saved = store.get();
+    if (saved && LANGS.includes(saved)) return saved;
+    return "de";
+  };
+  let lang = pickLang();
+  const t = (key, vars) => {
+    let s = (I18N[lang] && I18N[lang][key]) ?? I18N.de[key] ?? key;
+    if (vars) for (const k in vars) s = s.replace(`{${k}}`, vars[k]);
+    return s;
+  };
+  const langListeners = [];
+  const onLang = (fn) => langListeners.push(fn);
+
+  function applyLang(next) {
+    lang = LANGS.includes(next) ? next : "de";
+    const root = document.documentElement;
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = t("meta.title");
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+    document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
+      el.dataset.i18nAttr.split(",").forEach((pair) => {
+        const [attr, key] = pair.split(":").map((x) => x.trim());
+        if (attr && key) el.setAttribute(attr, t(key));
+      });
+    });
+    langListeners.forEach((fn) => fn(lang));
   }
+
+  // Sprachmenü im Header
+  const langBtn = $("#langBtn"), langMenu = $("#langMenu"), langCode = $("#langCode");
+  if (langBtn && langMenu) {
+    const items = [...langMenu.querySelectorAll("[data-lang]")];
+    const syncMenu = () => {
+      langCode.textContent = lang.toUpperCase();
+      langBtn.setAttribute("aria-label", `${t("lang.label")}: ${LANG_NAMES[lang]}`);
+      items.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.lang === lang)));
+    };
+    const openMenu = (open) => {
+      langMenu.hidden = !open;
+      langBtn.setAttribute("aria-expanded", String(open));
+      if (open) (items.find((b) => b.dataset.lang === lang) || items[0]).focus();
+    };
+    langBtn.addEventListener("click", () => openMenu(langMenu.hidden));
+    items.forEach((b, i) => {
+      b.addEventListener("click", () => { store.set(b.dataset.lang); applyLang(b.dataset.lang); openMenu(false); langBtn.focus(); });
+      b.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        if (d) { e.preventDefault(); items[(i + d + items.length) % items.length].focus(); }
+      });
+    });
+    document.addEventListener("click", (e) => { if (!langMenu.hidden && !e.target.closest("#lang")) openMenu(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !langMenu.hidden) { openMenu(false); langBtn.focus(); } });
+    onLang(syncMenu);
+  }
+
+  /* ---------- Kategorien (Kacheln) ---------- */
+  const CAT_ICONS = { brake: "brake", engine: "engine", filter: "filter", light: "light", suspension: "suspension", wheel: "wheel", clutch: "clutch", electric: "electric" };
+  const CAT_IDS = Object.keys(CAT_ICONS);
+  const catName = (id) => ((CATS_T[lang] || CATS_T.de || {})[id] || [id])[0];
+  const catDesc = (id) => ((CATS_T[lang] || CATS_T.de || {})[id] || ["", ""])[1];
+  const partsOf = (id) => ((PARTS_T[lang] || PARTS_T.de || {})[id] || []);
+  const cats = $("#cats");
+  const renderCats = () => {
+    if (!cats) return;
+    const shown = cats.children.length > 0;
+    cats.innerHTML = CAT_IDS.map((id) => `
+      <a class="cat reveal${shown ? " is-in" : ""}" href="#teilefinder" data-cat="${id}">
+        <span class="cat__icon">${svg(ICON[CAT_ICONS[id]])}</span>
+        <h3>${catName(id)}</h3>
+        <p>${catDesc(id)}</p>
+      </a>`).join("");
+  };
+  onLang(renderCats);
 
   /* ---------- Marken-Laufband ---------- */
   const BRANDS = ["Volkswagen", "Audi", "BMW", "Mercedes-Benz", "Opel", "Ford", "Škoda", "Seat", "Renault", "Peugeot", "Toyota", "Hyundai", "Kia", "Fiat", "Volvo", "Dacia"];
@@ -86,7 +145,7 @@
     let userPaused = reduce, inView = true, restartTimer;
     const setState = (paused) => {
       vToggle.setAttribute("aria-pressed", String(paused));
-      vToggle.setAttribute("aria-label", paused ? "Video abspielen" : "Video pausieren");
+      vToggle.setAttribute("aria-label", paused ? t("video.play") : t("video.pause"));
     };
     // Beim Zurückscrollen genau dort weiter, wo der Film angehalten hat
     let lastTime = 0;
@@ -96,6 +155,7 @@
       if (lastTime > 0 && video.currentTime < lastTime - 0.25) video.currentTime = lastTime;
       const p = video.play(); if (p && p.catch) p.catch(() => setState(true));
     };
+    onLang(() => setState(vToggle.getAttribute("aria-pressed") === "true"));
     if (reduce) { video.removeAttribute("autoplay"); video.pause(); setState(true); }
     else play();                                   // sofort losfahren
 
@@ -154,7 +214,7 @@
     burger.addEventListener("click", () => {
       const open = nav.classList.toggle("is-open");
       burger.setAttribute("aria-expanded", String(open));
-      burger.setAttribute("aria-label", open ? "Menü schließen" : "Menü öffnen");
+      burger.setAttribute("aria-label", open ? t("menu.close") : t("menu.open"));
     });
     nav.addEventListener("click", (e) => {
       if (e.target.closest("a")) { nav.classList.remove("is-open"); burger.setAttribute("aria-expanded", "false"); }
@@ -200,26 +260,29 @@
     "Volkswagen": ["up!", "Polo", "Golf", "Passat", "Arteon", "T-Cross", "T-Roc", "Tiguan", "Touran", "Sharan", "Touareg", "ID.3", "ID.4", "Caddy", "Transporter", "Crafter"],
     "Volvo": ["V40", "V60", "V90", "S60", "S90", "XC40", "XC60", "XC90"],
   };
-  const OTHER = "Anderes Modell";
+  const OTHER_MODEL = "__other";
+  const OTHER_PART = "__other";
 
   const finder = $("#finder"), hint = $("#finderHint");
   if (finder) {
     // Tabs (Pfeiltasten wechseln, wie bei einer echten Tab-Leiste)
     const tabs = [...finder.querySelectorAll('[role="tab"]')];
     const selectTab = (tab, focus) => {
-      tabs.forEach((t) => {
-        const on = t === tab;
-        t.setAttribute("aria-selected", String(on));
-        t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      tabs.forEach((tb) => {
+        const on = tb === tab;
+        tb.setAttribute("aria-selected", String(on));
+        tb.tabIndex = on ? 0 : -1;
+        document.getElementById(tb.getAttribute("aria-controls")).hidden = !on;
       });
       hint.textContent = "";
       if (focus) tab.focus();
     };
-    tabs.forEach((t, i) => {
-      t.addEventListener("click", () => selectTab(t));
-      t.addEventListener("keydown", (e) => {
-        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    tabs.forEach((tb, i) => {
+      tb.addEventListener("click", () => selectTab(tb));
+      tb.addEventListener("keydown", (e) => {
+        const fwd = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+        const back = fwd === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
+        const d = e.key === fwd ? 1 : e.key === back ? -1 : 0;
         if (d) { e.preventDefault(); selectTab(tabs[(i + d + tabs.length) % tabs.length], true); }
       });
     });
@@ -228,20 +291,24 @@
     const marke = $("#f-marke"), modell = $("#f-modell"), jahr = $("#f-jahr");
     const thisYear = new Date().getFullYear();
     for (let y = thisYear; y >= 1990; y--) jahr.add(new Option(String(y), String(y)));
-    marke.addEventListener("change", () => {
+    const fillModels = () => {
+      const keep = modell.value;
       const list = MODELS[marke.value] || [];
       modell.innerHTML = "";
-      modell.add(new Option(marke.value ? "Modell wählen" : "Erst Marke wählen", ""));
+      modell.add(new Option(marke.value ? t("f.model.ph") : t("f.model.first"), ""));
       list.forEach((m) => modell.add(new Option(m, m)));
-      if (marke.value) modell.add(new Option(OTHER, OTHER));
+      if (marke.value) modell.add(new Option(t("f.model.other"), OTHER_MODEL));
       modell.disabled = !marke.value;
-    });
+      if (keep && [...modell.options].some((o) => o.value === keep)) modell.value = keep;
+    };
+    marke.addEventListener("change", fillModels);
 
     // ---- Kategorie → Teileauswahl ----
-    const OTHER_PART = "Anderes Teil (selbst eingeben)";
     const catBar = $("#finderCats");
-    catBar.innerHTML = Object.keys(PARTS).map((c) =>
-      `<button type="button" class="finder__chip" data-cat="${c}" aria-pressed="false">${c}</button>`).join("");
+    const renderChips = () => {
+      catBar.innerHTML = CAT_IDS.map((id) =>
+        `<button type="button" class="finder__chip" data-cat="${id}" aria-pressed="${id === currentCat}">${catName(id)}</button>`).join("");
+    };
     // Jedes Teil-Feld bekommt eine Auswahlliste, die bei gewählter Kategorie das Freitextfeld ersetzt
     const teilFields = [...finder.querySelectorAll('input[name="teil"]')].map((input) => {
       const sel = document.createElement("select");
@@ -251,26 +318,31 @@
       sel.addEventListener("change", () => {
         const other = sel.value === OTHER_PART;
         input.hidden = !other; input.required = other; input.disabled = !other;
-        if (other) { input.value = ""; input.placeholder = "Teil eingeben"; input.focus(); }
+        if (other) { input.value = ""; input.placeholder = t("part.type"); input.focus(); }
       });
       return { input, sel };
     });
     let currentCat = "";
+    const fillPartSelect = (sel) => {
+      const keep = sel.value;
+      sel.innerHTML = "";
+      sel.add(new Option(t("part.choose", { cat: catName(currentCat) }), ""));
+      partsOf(currentCat).forEach((p, i) => sel.add(new Option(p, String(i))));
+      sel.add(new Option(t("part.other"), OTHER_PART));
+      if (keep && [...sel.options].some((o) => o.value === keep)) sel.value = keep;
+    };
     const setCategory = (cat) => {
       currentCat = cat;
       catBar.querySelectorAll(".finder__chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === cat)));
       teilFields.forEach(({ input, sel }) => {
         if (cat) {
-          sel.innerHTML = "";
-          sel.add(new Option(`${cat}: Teil wählen`, ""));
-          PARTS[cat].forEach((p) => sel.add(new Option(p, p)));
-          sel.add(new Option(OTHER_PART, OTHER_PART));
+          sel.value = "";
+          fillPartSelect(sel);
           sel.hidden = false; sel.disabled = false; sel.required = true; sel.name = "teil";
           input.hidden = true; input.required = false; input.disabled = true; input.name = "teil_frei";
         } else {
           sel.hidden = true; sel.disabled = true; sel.required = false; sel.name = "";
           input.hidden = false; input.required = true; input.disabled = false; input.name = "teil";
-          input.placeholder = "z. B. Bremsscheiben vorne";
         }
         sel.classList.remove("is-invalid"); input.classList.remove("is-invalid");
         const err = document.getElementById(input.getAttribute("aria-describedby")); if (err) err.hidden = true;
@@ -285,12 +357,21 @@
       const tile = e.target.closest(".cat[data-cat]"); if (!tile) return;
       e.preventDefault();
       setCategory(tile.dataset.cat);
-      const active = tabs.find((t) => t.getAttribute("aria-selected") === "true");
+      const active = tabs.find((tb) => tb.getAttribute("aria-selected") === "true");
       if (active && active.id === "tab-nr") selectTab(tabs[0]);
       finder.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       const panel = finder.querySelector(".finder__panel:not([hidden])");
       const sel = panel && panel.querySelector(".teil-select");
       if (sel) setTimeout(() => { sel.focus({ preventScroll: true }); try { sel.showPicker && sel.showPicker(); } catch (_) {} }, reduce ? 0 : 650);
+    });
+
+    // Sprache gewechselt: dynamische Listen neu beschriften
+    onLang(() => {
+      renderChips();
+      fillModels();
+      if (currentCat) teilFields.forEach(({ sel }) => fillPartSelect(sel));
+      teilFields.forEach(({ input }) => { if (input.hidden === false && input.name === "teil_frei") input.placeholder = t("part.type"); });
+      hint.textContent = "";
     });
 
     // Prüfung
@@ -308,46 +389,57 @@
     finder.addEventListener("input", (e) => { const el = e.target; el.dataset.touched = "1"; if (el.classList.contains("is-invalid")) check(el); });
     finder.addEventListener("change", (e) => { const el = e.target; if (el.required) { el.dataset.touched = "1"; check(el); } });
 
+    const label = (sel) => (sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : "");
     finder.querySelectorAll("form.finder__panel").forEach((form) => {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const invalid = [...form.querySelectorAll("[required]")].filter((el) => !check(el));
         if (invalid.length) {
-          hint.textContent = invalid.length === 1 ? "Bitte 1 Feld ergänzen." : `Bitte ${invalid.length} Felder ergänzen.`;
+          hint.textContent = invalid.length === 1 ? t("hint.one") : t("hint.many", { n: invalid.length });
           invalid[0].focus();
           return;
         }
         hint.textContent = "";
         const d = Object.fromEntries(new FormData(form));
-        if (d.teil === OTHER_PART) d.teil = d.teil_frei || "";
-        if (currentCat && d.teil) d.teil = `${d.teil} (${currentCat})`;
+        // Teil als lesbarer Text in der gewählten Sprache
+        const partSel = form.querySelector(".teil-select");
+        let teil = d.teil;
+        if (currentCat && partSel && !partSel.hidden) teil = partSel.value === OTHER_PART ? (d.teil_frei || "") : label(partSel);
+        if (currentCat && teil) teil = `${teil} (${catName(currentCat)})`;
+        const B = "• ";
         let lines;
         if (form.dataset.mode === "auto") {
+          const brand = d.marke === "Andere" ? t("f.brand.other") : d.marke;
+          const model = d.modell === OTHER_MODEL ? t("f.model.other") : d.modell;
+          const fuelSel = form.querySelector('select[name="kraftstoff"]');
           lines = [
-            "Hallo Kaufteile, ich suche folgendes Teil:",
-            `• Teil: ${d.teil}`,
-            `• Fahrzeug: ${d.marke} ${d.modell}`,
-            d.jahr && `• Baujahr: ${d.jahr}`,
-            d.kraftstoff && `• Kraftstoff: ${d.kraftstoff}`,
+            t("msg.hello"),
+            `${B}${t("msg.part")}: ${teil}`,
+            `${B}${t("msg.vehicle")}: ${brand} ${model}`,
+            d.jahr && `${B}${t("msg.year")}: ${d.jahr}`,
+            d.kraftstoff && `${B}${t("msg.fuel")}: ${label(fuelSel)}`,
           ];
         } else if (form.dataset.mode === "kba") {
           lines = [
-            "Hallo Kaufteile, ich suche folgendes Teil:",
-            `• Teil: ${d.teil}`,
-            `• HSN/TSN: ${d.hsn} / ${String(d.tsn).toUpperCase()}`,
+            t("msg.hello"),
+            `${B}${t("msg.part")}: ${teil}`,
+            `${B}HSN/TSN: ${d.hsn} / ${String(d.tsn).toUpperCase()}`,
           ];
         } else {
           lines = [
-            "Hallo Kaufteile, ich suche ein Teil nach Nummer:",
-            `• Teilenummer: ${d.nummer}`,
-            d.hersteller && `• Hersteller: ${d.hersteller}`,
-            `• Menge: ${d.menge || 1}`,
+            t("msg.helloNr"),
+            `${B}${t("msg.nr")}: ${d.nummer}`,
+            d.hersteller && `${B}${t("msg.maker")}: ${d.hersteller}`,
+            `${B}${t("msg.qty")}: ${d.menge || 1}`,
           ];
         }
         window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`, "_blank", "noopener");
       });
     });
   }
+
+  // Sprache anwenden (füllt auch Kategorien, Chips und Listen)
+  applyLang(lang);
 
   /* ---------- Einblenden beim Scrollen ---------- */
   const rev = document.querySelectorAll(".reveal");
