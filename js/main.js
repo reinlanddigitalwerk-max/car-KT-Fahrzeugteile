@@ -371,6 +371,15 @@
       if (sel) setTimeout(() => { sel.focus({ preventScroll: true }); try { sel.showPicker && sel.showPicker(); } catch (_) {} }, reduce ? 0 : 650);
     });
 
+    // Anfrage aus dem Service-Fenster: passenden Tab öffnen und hinspringen
+    document.addEventListener("kt:finder", (e) => {
+      const want = e.detail && e.detail.tab === "kba" ? "tab-kba" : "tab-auto";
+      selectTab(tabs.find((tb) => tb.id === want) || tabs[0]);
+      finder.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      const first = want === "tab-kba" ? $("#f-hsn") : $("#f-marke");
+      setTimeout(() => first && first.focus({ preventScroll: true }), reduce ? 0 : 600);
+    });
+
     // Sprache gewechselt: dynamische Listen neu beschriften
     onLang(() => {
       renderChips();
@@ -442,6 +451,39 @@
         window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`, "_blank", "noopener");
       });
     });
+  }
+
+  /* ---------- Service: Kurzerklärung je Punkt (Dialog) ---------- */
+  const dlg = $("#uspDialog");
+  if (dlg && typeof dlg.showModal === "function") {
+    let current = 0, opener = null;
+    const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    const fill = () => {
+      if (!current) return;
+      const card = document.querySelector(`.usp__open[data-usp="${current}"]`).closest(".usp");
+      $("#uspDialogIcon").innerHTML = card.querySelector(".usp__icon").innerHTML;
+      $("#uspDialogTitle").textContent = t(`usp${current}.h`);
+      $("#uspDialogBody").innerHTML = t(`usp${current}.body`);
+      const acts = $("#uspDialogActions");
+      if (current === 4) {
+        acts.innerHTML =
+          `<a class="btn btn--neon" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t("msg.question"))}" target="_blank" rel="noopener">${t("usp4.cta")} ${ARROW}</a>` +
+          `<a class="btn btn--ghost" href="tel:+491725187388">${t("usp.call")}</a>`;
+      } else {
+        acts.innerHTML = `<button type="button" class="btn btn--neon" data-go="${current === 1 ? "kba" : "auto"}">${t(`usp${current}.cta`)} ${ARROW}</button>`;
+      }
+    };
+    const open = (n, from) => { current = n; opener = from; fill(); dlg.showModal(); $("#uspDialogClose").focus(); };
+    const close = () => { dlg.close(); };
+    dlg.addEventListener("close", () => { if (opener) opener.focus({ preventScroll: true }); });
+    document.querySelectorAll(".usp__open").forEach((b) => b.addEventListener("click", () => open(+b.dataset.usp, b)));
+    $("#uspDialogClose").addEventListener("click", close);
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) return close();                     // Klick neben das Fenster
+      const go = e.target.closest("[data-go]");
+      if (go) { opener = null; close(); document.dispatchEvent(new CustomEvent("kt:finder", { detail: { tab: go.dataset.go } })); }
+    });
+    onLang(() => { if (dlg.open) fill(); });
   }
 
   // WhatsApp-Links ohne Formular: vorbereitete Nachricht in der Sprache der Seite

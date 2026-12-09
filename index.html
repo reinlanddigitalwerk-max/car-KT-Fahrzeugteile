@@ -332,27 +332,44 @@
         <ul class="usps">
           <li class="usp">
             <span class="usp__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span>
-            <h3 data-i18n="usp1.t">Passgenau</h3>
+            <h3><button type="button" class="usp__open" data-usp="1" aria-haspopup="dialog" aria-controls="uspDialog"><span data-i18n="usp1.t">Passgenau</span></button></h3>
             <p data-i18n="usp1.p">Ermittlung über HSN/TSN oder Fahrgestellnummer – damit das Teil beim ersten Mal passt.</p>
+            <span class="usp__more" aria-hidden="true"><span data-i18n="usp.more">Mehr erfahren</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </li>
           <li class="usp">
             <span class="usp__icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 12h8M12 9v6"/></svg></span>
-            <h3 data-i18n="usp2.t">Bestpreis</h3>
+            <h3><button type="button" class="usp__open" data-usp="2" aria-haspopup="dialog" aria-controls="uspDialog"><span data-i18n="usp2.t">Bestpreis</span></button></h3>
             <p data-i18n="usp2.p">Faire Preise für Erstausrüster- und Markenqualität – ohne versteckte Kosten.</p>
+            <span class="usp__more" aria-hidden="true"><span data-i18n="usp.more">Mehr erfahren</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </li>
           <li class="usp">
             <span class="usp__icon"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>
-            <h3 data-i18n="usp3.t">Schnell verfügbar</h3>
+            <h3><button type="button" class="usp__open" data-usp="3" aria-haspopup="dialog" aria-controls="uspDialog"><span data-i18n="usp3.t">Schnell verfügbar</span></button></h3>
             <p data-i18n="usp3.p">Viele Teile direkt ab Lager, alles andere kurzfristig bestellt.</p>
+            <span class="usp__more" aria-hidden="true"><span data-i18n="usp.more">Mehr erfahren</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </li>
           <li class="usp">
             <span class="usp__icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg></span>
-            <h3 data-i18n="usp4.t">Persönlicher Service</h3>
+            <h3><button type="button" class="usp__open" data-usp="4" aria-haspopup="dialog" aria-controls="uspDialog"><span data-i18n="usp4.t">Persönlicher Service</span></button></h3>
             <p data-i18n="usp4.p">Telefon, WhatsApp oder direkt im Laden – wir nehmen uns Zeit für Ihre Frage.</p>
+            <span class="usp__more" aria-hidden="true"><span data-i18n="usp.more">Mehr erfahren</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </li>
         </ul>
       </div>
     </section>
+
+    <!-- Kurzerklärung zu den vier Service-Punkten -->
+    <dialog class="usp-dialog" id="uspDialog" aria-labelledby="uspDialogTitle">
+      <div class="usp-dialog__inner">
+        <button class="usp-dialog__close" id="uspDialogClose" type="button" aria-label="Schließen" data-i18n-attr="aria-label:dialog.close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <span class="usp-dialog__icon" id="uspDialogIcon" aria-hidden="true"></span>
+        <h3 id="uspDialogTitle"></h3>
+        <div class="usp-dialog__body" id="uspDialogBody"></div>
+        <div class="usp-dialog__actions" id="uspDialogActions"></div>
+      </div>
+    </dialog>
 
     <!-- ===== Marken ===== -->
     <section class="brands" id="marken" aria-label="Marken" data-i18n-attr="aria-label:brands.label">
