@@ -101,11 +101,20 @@
     if (!cats) return;
     const shown = cats.children.length > 0;
     cats.innerHTML = CAT_IDS.map((id) => `
-      <a class="cat reveal${shown ? " is-in" : ""}" href="#teilefinder" data-cat="${id}">
-        <span class="cat__icon">${svg(ICON[CAT_ICONS[id]])}</span>
-        <h3>${catName(id)}</h3>
-        <p>${catDesc(id)}</p>
+      <a class="cat cat--img cat--${id} reveal${shown ? " is-in" : ""}" href="#teilefinder" data-cat="${id}">
+        <img class="cat__bg" src="assets/img/cat-${id}.jpg" alt="" width="1200" height="900" loading="lazy">${id === "light" ? `
+        <img class="cat__bg cat__bg--on" src="assets/img/cat-light-on.jpg" alt="" width="1200" height="900" loading="lazy">` : ""}
+        <span class="cat__text">
+          <h3>${catName(id)}</h3>
+          <p>${catDesc(id)}</p>
+        </span>
       </a>`).join("");
+    // Touch-Geräte haben kein Hover: dort geht der Scheinwerfer an, sobald die Kachel mittig im Bild ist
+    const lamp = cats.querySelector('[data-cat="light"]');
+    if (lamp && "IntersectionObserver" in window && window.matchMedia("(hover: none)").matches) {
+      new IntersectionObserver(([en]) => lamp.classList.toggle("is-lit", en.isIntersecting),
+        { rootMargin: "-30% 0px -30% 0px" }).observe(lamp);
+    }
   };
   onLang(renderCats);
 
