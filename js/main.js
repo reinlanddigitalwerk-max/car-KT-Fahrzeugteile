@@ -97,23 +97,25 @@
   const catDesc = (id) => ((CATS_T[lang] || CATS_T.de || {})[id] || ["", ""])[1];
   const partsOf = (id) => ((PARTS_T[lang] || PARTS_T.de || {})[id] || []);
   const cats = $("#cats");
+  const CAT_ON = new Set(["light", "brake"]);   // Kategorien mit zweitem Bild (Scheinwerfer an / Scheibe glüht)
   const renderCats = () => {
     if (!cats) return;
     const shown = cats.children.length > 0;
     cats.innerHTML = CAT_IDS.map((id) => `
       <a class="cat cat--img cat--${id} reveal${shown ? " is-in" : ""}" href="#teilefinder" data-cat="${id}">
-        <img class="cat__bg" src="assets/img/cat-${id}.jpg" alt="" width="1200" height="900" loading="lazy">${id === "light" ? `
-        <img class="cat__bg cat__bg--on" src="assets/img/cat-light-on.jpg" alt="" width="1200" height="900" loading="lazy">` : ""}
+        <img class="cat__bg" src="assets/img/cat-${id}.jpg" alt="" width="1200" height="900" loading="lazy">${CAT_ON.has(id) ? `
+        <img class="cat__bg cat__bg--on" src="assets/img/cat-${id}-on.jpg" alt="" width="1200" height="900" loading="lazy">` : ""}
+        <span class="cat__fx" aria-hidden="true"></span>
         <span class="cat__text">
           <h3>${catName(id)}</h3>
           <p>${catDesc(id)}</p>
         </span>
       </a>`).join("");
-    // Touch-Geräte haben kein Hover: dort geht der Scheinwerfer an, sobald die Kachel mittig im Bild ist
-    const lamp = cats.querySelector('[data-cat="light"]');
-    if (lamp && "IntersectionObserver" in window && window.matchMedia("(hover: none)").matches) {
-      new IntersectionObserver(([en]) => lamp.classList.toggle("is-lit", en.isIntersecting),
-        { rootMargin: "-30% 0px -30% 0px" }).observe(lamp);
+    // Touch-Geräte haben kein Hover: dort spielt die Bewegung, sobald die Kachel mittig im Bild ist
+    if ("IntersectionObserver" in window && window.matchMedia("(hover: none)").matches) {
+      const io = new IntersectionObserver((entries) => entries.forEach((en) =>
+        en.target.classList.toggle("is-lit", en.isIntersecting)), { rootMargin: "-30% 0px -30% 0px" });
+      cats.querySelectorAll(".cat").forEach((c) => io.observe(c));
     }
   };
   onLang(renderCats);
