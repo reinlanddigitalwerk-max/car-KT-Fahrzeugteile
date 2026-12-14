@@ -79,7 +79,7 @@ window.KT_I18N = {
 
     "promos.label": "Aktionen",
     "promo.xenon.tag": "Neu im Shop", "promo.xenon.title": "Xenon &amp; LED<br>Beleuchtung",
-    "promo.brake.tag": "Bestpreis", "promo.brake.title": "Bremsen-Sets<br>Scheibe + Belag",
+    "promo.brake.tag": "Bestpreis", "promo.brake.title": "Bremsen&#8209;Sets<br>Scheibe&nbsp;+ Belag",
     "promo.oil.tag": "Service", "promo.oil.title": "Öl &amp; Filter<br>Inspektionspaket",
     "promo.link": "Jetzt anfragen →",
 
