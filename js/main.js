@@ -511,34 +511,85 @@
     onLang(() => { if (dlg.open) fill(); });
   }
 
-  /* ---------- Kartenansicht: Karte mit dem 3D-Gebäude an der Adresse ----------
-     Wird erst geladen, wenn der Kontaktbereich in die Nähe kommt. */
-  const SHOP = [51.209739, 6.782252];          // Standort laut bisheriger Website (Google-Maps-Pin)
+  /* ---------- 3D-Karte: das Gebäude Corneliusstraße 129 steht in echter Größe auf der Straße ----------
+     MapLibre (Karte, Nachbarhäuser als 3D-Blöcke) + three.js (unser Blender-Modell als glTF).
+     Die Bibliotheken (~1,5 MB) werden erst geladen, wenn der Kontaktbereich in die Nähe kommt. */
+  const BLD = [6.7823596, 51.2096584];             // Mitte des Grundrisses (OSM way 151397720)
   const mapEl = $("#shopMap");
-  if (mapEl && window.L) {
-    const initMap = () => {
-      const map = L.map(mapEl, {
-        zoom: 17, center: SHOP, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomControl: true,
-      });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-      }).addTo(map);
-      const mw = mapEl.clientWidth; const w = Math.round(mw < 560 ? mw * 0.74 : Math.min(470, mw * 0.4));
-      const h = Math.round(w * 678 / 1000);
-      const img = mapEl.querySelector(".mapview__fallback img");
-      const icon = L.divIcon({
-        className: "bld3d", iconSize: [w, h + 18], iconAnchor: [w / 2, h + 9],
-        html: `<a class="bld3d__card" href="https://www.google.com/maps/search/?api=1&query=${SHOP.join(",")}" target="_blank" rel="noopener" aria-label="${img ? img.alt : "Kaufteile GmbH"}">
-                 <img src="assets/img/building-3d.webp" alt="" width="${w}" height="${h}"></a><span class="bld3d__pin" aria-hidden="true"></span>`,
-      });
-      L.marker(SHOP, { icon, keyboard: false }).addTo(map);
-      map.panBy([0, -h * 0.45], { animate: false });   // Gebäude über dem Pin ganz im Bild
-      mapEl.classList.add("is-live");
+  const loadJS = (src) => new Promise((ok, fail) => {
+    const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
+  });
+  const loadCSS = (href) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); };
+  const hasWebGL = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; } };
+
+  const start3DMap = async () => {
+    const V = "assets/vendor/";
+    loadCSS(V + "maplibre/maplibre-gl.css");
+    if (!window.maplibregl) await loadJS(V + "maplibre/maplibre-gl.js");
+    if (!window.THREE) await loadJS(V + "three/three.min.js");
+    if (!THREE.GLTFLoader) await loadJS(V + "three/GLTFLoader.js");
+    const touch = window.matchMedia("(hover: none)").matches;
+    const view = { center: [BLD[0] + 0.00012, BLD[1] - 0.00002], zoom: touch ? 18.6 : 19.1, pitch: 62, bearing: -104 };
+    const map = new maplibregl.Map({
+      container: mapEl, style: "https://tiles.openfreemap.org/styles/dark",
+      center: BLD, zoom: 16.4, pitch: 0, bearing: 0, maxPitch: 75, antialias: true,
+      scrollZoom: false, dragPan: !touch, attributionControl: { compact: true },
+    });
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
+
+    // unser Gebäude als eigene 3D-Ebene
+    const origin = maplibregl.MercatorCoordinate.fromLngLat(BLD, 0);
+    const s = origin.meterInMercatorCoordinateUnits();
+    const grow = 1.012;                                // minimal größer als der OSM-Block darunter (kein Flimmern)
+    const place = new THREE.Matrix4().makeTranslation(origin.x, origin.y, origin.z)
+      .scale(new THREE.Vector3(s * grow, -s * grow, s))
+      .multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), Math.PI / 2));
+    const layer = {
+      id: "kt-gebaeude", type: "custom", renderingMode: "3d",
+      onAdd(m, gl) {
+        this.camera = new THREE.Camera(); this.scene = new THREE.Scene();
+        this.scene.add(new THREE.HemisphereLight(0xc8d8ff, 0x2a2622, 0.95));
+        const sun = new THREE.DirectionalLight(0xffe4c4, 0.9); sun.position.set(1, 1.4, 0.8); this.scene.add(sun);
+        new THREE.GLTFLoader().load("assets/3d/kaufteile-corneliusstr-129.glb", (g) => { this.scene.add(g.scene); m.triggerRepaint(); });
+        this.renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true });
+        this.renderer.outputEncoding = THREE.sRGBEncoding;
+        this.renderer.autoClear = false;
+      },
+      render(gl, matrix) {
+        this.camera.projectionMatrix = new THREE.Matrix4().fromArray(matrix).multiply(place);
+        this.renderer.resetState();
+        this.renderer.render(this.scene, this.camera);
+      },
     };
+
+    map.on("load", () => {
+      // Nachbarhäuser als dunkle 3D-Blöcke statt flacher Flächen
+      if (map.getLayer("building")) map.setLayoutProperty("building", "visibility", "none");
+      map.addLayer({
+        id: "gebaeude-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 14,
+        paint: {
+          "fill-extrusion-color": "#26262b",
+          "fill-extrusion-height": ["coalesce", ["get", "render_height"], 12],
+          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+          "fill-extrusion-opacity": 0.92,
+        },
+      });
+      map.addLayer(layer);
+      mapEl.classList.add("is-live");
+      // Quellenangabe eingeklappt starten (ⓘ öffnet sie)
+      mapEl.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
+      // Kamerafahrt: von oben auf die Straße hinunter
+      setTimeout(() => map.easeTo({ ...view, duration: reduce ? 0 : 3200, essential: true }), 250);
+    });
+    mapEl.addEventListener("dblclick", () => map.easeTo({ ...view, duration: 1200 }));
+  };
+
+  if (mapEl && hasWebGL()) {
+    const go = () => start3DMap().catch(() => mapEl.classList.remove("is-live"));
     if ("IntersectionObserver" in window) {
-      const mo = new IntersectionObserver(([en]) => { if (en.isIntersecting) { mo.disconnect(); initMap(); } }, { rootMargin: "400px 0px" });
+      const mo = new IntersectionObserver(([en]) => { if (en.isIntersecting) { mo.disconnect(); go(); } }, { rootMargin: "500px 0px" });
       mo.observe(mapEl);
-    } else initMap();
+    } else go();
   }
 
   // Instagram/Facebook: Adressen hier eintragen; solange leer, führt das Symbol nirgendwohin
