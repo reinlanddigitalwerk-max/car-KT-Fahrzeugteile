@@ -1034,16 +1034,19 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
 }
 
 /* =========================================================
-   Hersteller-Laufband direkt unter dem Video (graue Logos, beim Überfahren weiß)
+   Hersteller-Laufband direkt unter dem Video (Logos in Originalfarben auf Weiß)
    ========================================================= */
 .suppliers {
-  overflow: hidden; padding: clamp(18px, 2.2vw, 26px) 0; background: var(--surface); border-block: 1px solid var(--edge);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  overflow: hidden; padding: clamp(18px, 2.2vw, 26px) 0; background: #fff; border-block: 1px solid #e6e6ea;
+  position: relative;
 }
+/* weiche Ränder: Logos laufen ins Weiß aus */
+.suppliers::before, .suppliers::after { content: ""; position: absolute; inset-block: 0; width: 7%; z-index: 1; pointer-events: none; }
+.suppliers::before { left: 0; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); }
+.suppliers::after { right: 0; background: linear-gradient(270deg, #fff, rgba(255,255,255,0)); }
 .suppliers__track { display: flex; align-items: center; gap: clamp(46px, 5.5vw, 84px); width: max-content; animation: marquee 55s linear infinite reverse; direction: ltr; }
 .suppliers:hover .suppliers__track { animation-play-state: paused; }
-.sup-logo { display: block; flex: none; width: auto; height: calc(var(--h, 28px) * var(--sup-scale, 1)); opacity: .42; transition: opacity .25s, transform .25s var(--ease); }
-.sup-logo:hover { opacity: 1; transform: scale(1.07); }
+.sup-logo { display: block; flex: none; width: auto; height: calc(var(--h, 28px) * var(--sup-scale, 1)); transition: transform .25s var(--ease); }
+.sup-logo:hover { transform: scale(1.08); }
 @media (max-width: 640px) { .suppliers { --sup-scale: .78; } .suppliers__track { animation-duration: 40s; } }
 @media (prefers-reduced-motion: reduce) { .suppliers__track { animation: none; } .suppliers { overflow-x: auto; } }
