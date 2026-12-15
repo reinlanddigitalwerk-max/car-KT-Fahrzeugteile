@@ -120,6 +120,20 @@
   };
   onLang(renderCats);
 
+  /* ---------- Hersteller-Laufband (Teile-Marken, läuft gegenläufig zum Automarken-Band) ---------- */
+  const SUPPLIERS = [
+    ["ate", "ATE", 38], ["bosch", "Bosch", 28], ["sachs", "Sachs", 38], ["febi", "febi bilstein", 40], ["hella", "Hella", 36],
+    ["mann-filter", "MANN-FILTER", 36], ["brembo", "Brembo", 28], ["meyle", "Meyle", 30], ["continental", "Continental", 28],
+    ["valeo", "Valeo", 32], ["denso", "Denso", 24], ["trw", "TRW", 26], ["skf", "SKF", 24], ["castrol", "Castrol", 30],
+    ["osram", "Osram", 26], ["zf", "ZF", 38],
+  ];
+  const supTrack = $("#suppliersTrack");
+  if (supTrack) {
+    const row = (hidden) => SUPPLIERS.map(([id, name, h]) =>
+      `<img class="sup-logo" src="assets/img/suppliers/${id}.svg" alt="${hidden ? "" : name}" title="${name}" style="--h:${h}px" loading="lazy" decoding="async"${hidden ? ' aria-hidden="true"' : ""}>`).join("");
+    supTrack.innerHTML = row(false) + row(true);   // doppelt für das nahtlose Laufband
+  }
+
   /* ---------- Marken-Laufband ---------- */
   const BRANDS = ["Volkswagen", "Audi", "BMW", "Mercedes-Benz", "Opel", "Ford", "Škoda", "Seat", "Renault", "Peugeot", "Toyota", "Hyundai", "Kia", "Fiat", "Volvo", "Dacia"];
   const LOGOS = window.KT_BRAND_LOGOS || {};

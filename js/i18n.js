@@ -108,6 +108,7 @@ window.KT_I18N = {
     "usp4.cta": "WhatsApp schreiben",
 
     "brands.label": "Marken",
+    "suppliers.label": "Markenhersteller",
 
     "contact.kicker": "Kontakt",
     "contact.title": 'Besuchen Sie uns<br><span class="red">in Düsseldorf.</span>',
@@ -226,6 +227,7 @@ window.KT_I18N = {
     "usp4.cta": "Message on WhatsApp",
 
     "brands.label": "Brands",
+    "suppliers.label": "Parts manufacturers",
 
     "contact.kicker": "Contact",
     "contact.title": 'Visit us<br><span class="red">in Düsseldorf.</span>',
@@ -344,6 +346,7 @@ window.KT_I18N = {
     "usp4.cta": "WhatsApp'tan yaz",
 
     "brands.label": "Markalar",
+    "suppliers.label": "Parça üreticileri",
 
     "contact.kicker": "İletişim",
     "contact.title": 'Bizi ziyaret edin<br><span class="red">Düsseldorf\'ta.</span>',
@@ -462,6 +465,7 @@ window.KT_I18N = {
     "usp4.cta": "راسلنا على واتساب",
 
     "brands.label": "الماركات",
+    "suppliers.label": "الشركات المصنّعة للقطع",
 
     "contact.kicker": "تواصل معنا",
     "contact.title": 'زورونا<br><span class="red">في دوسلدورف.</span>',

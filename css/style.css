@@ -1032,3 +1032,18 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
   .cat--img .cat__bg, .cat--img .cat__fx { animation: none !important; }
   :is(.cat--light, .cat--brake):is(:hover, .is-lit) .cat__bg--on { animation: none !important; opacity: 1; }
 }
+
+/* =========================================================
+   Hersteller-Laufband direkt unter dem Video (graue Logos, beim Überfahren weiß)
+   ========================================================= */
+.suppliers {
+  overflow: hidden; padding: clamp(18px, 2.2vw, 26px) 0; background: var(--surface); border-block: 1px solid var(--edge);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.suppliers__track { display: flex; align-items: center; gap: clamp(46px, 5.5vw, 84px); width: max-content; animation: marquee 55s linear infinite reverse; direction: ltr; }
+.suppliers:hover .suppliers__track { animation-play-state: paused; }
+.sup-logo { display: block; flex: none; width: auto; height: calc(var(--h, 28px) * var(--sup-scale, 1)); opacity: .42; transition: opacity .25s, transform .25s var(--ease); }
+.sup-logo:hover { opacity: 1; transform: scale(1.07); }
+@media (max-width: 640px) { .suppliers { --sup-scale: .78; } .suppliers__track { animation-duration: 40s; } }
+@media (prefers-reduced-motion: reduce) { .suppliers__track { animation: none; } .suppliers { overflow-x: auto; } }
