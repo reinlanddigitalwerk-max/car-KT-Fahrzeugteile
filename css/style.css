@@ -1034,16 +1034,16 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
 }
 
 /* =========================================================
-   Hersteller-Laufband direkt unter dem Video (Logos in Originalfarben auf Weiß)
+   Hersteller-Laufband direkt unter dem Video (Logos in Originalfarben auf dem grauen Band wie unten; schwarze Logoteile weiß)
    ========================================================= */
 .suppliers {
-  overflow: hidden; padding: clamp(18px, 2.2vw, 26px) 0; background: #fff; border-block: 1px solid #e6e6ea;
+  overflow: hidden; padding: clamp(18px, 2.2vw, 26px) 0; background: var(--surface); border-block: 1px solid var(--edge);
   position: relative;
 }
-/* weiche Ränder: Logos laufen ins Weiß aus */
+/* weiche Ränder: Logos laufen ins Grau aus */
 .suppliers::before, .suppliers::after { content: ""; position: absolute; inset-block: 0; width: 7%; z-index: 1; pointer-events: none; }
-.suppliers::before { left: 0; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); }
-.suppliers::after { right: 0; background: linear-gradient(270deg, #fff, rgba(255,255,255,0)); }
+.suppliers::before { left: 0; background: linear-gradient(90deg, var(--surface), rgba(15,15,17,0)); }
+.suppliers::after { right: 0; background: linear-gradient(270deg, var(--surface), rgba(15,15,17,0)); }
 .suppliers__track { display: flex; align-items: center; gap: clamp(46px, 5.5vw, 84px); width: max-content; animation: marquee 55s linear infinite reverse; direction: ltr; }
 .suppliers:hover .suppliers__track { animation-play-state: paused; }
 .sup-logo { display: block; flex: none; width: auto; height: calc(var(--h, 28px) * var(--sup-scale, 1)); transition: transform .25s var(--ease); }
