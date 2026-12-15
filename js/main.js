@@ -511,6 +511,44 @@
     onLang(() => { if (dlg.open) fill(); });
   }
 
+  /* ---------- Kartenansicht: Karte mit dem 3D-Gebäude an der Adresse ----------
+     Wird erst geladen, wenn der Kontaktbereich in die Nähe kommt. */
+  const SHOP = [51.209739, 6.782252];          // Standort laut bisheriger Website (Google-Maps-Pin)
+  const mapEl = $("#shopMap");
+  if (mapEl && window.L) {
+    const initMap = () => {
+      const map = L.map(mapEl, {
+        zoom: 17, center: SHOP, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomControl: true,
+      });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      }).addTo(map);
+      const mw = mapEl.clientWidth; const w = Math.round(mw < 560 ? mw * 0.74 : Math.min(470, mw * 0.4));
+      const h = Math.round(w * 678 / 1000);
+      const img = mapEl.querySelector(".mapview__fallback img");
+      const icon = L.divIcon({
+        className: "bld3d", iconSize: [w, h + 18], iconAnchor: [w / 2, h + 9],
+        html: `<a class="bld3d__card" href="https://www.google.com/maps/search/?api=1&query=${SHOP.join(",")}" target="_blank" rel="noopener" aria-label="${img ? img.alt : "Kaufteile GmbH"}">
+                 <img src="assets/img/building-3d.webp" alt="" width="${w}" height="${h}"></a><span class="bld3d__pin" aria-hidden="true"></span>`,
+      });
+      L.marker(SHOP, { icon, keyboard: false }).addTo(map);
+      map.panBy([0, -h * 0.45], { animate: false });   // Gebäude über dem Pin ganz im Bild
+      mapEl.classList.add("is-live");
+    };
+    if ("IntersectionObserver" in window) {
+      const mo = new IntersectionObserver(([en]) => { if (en.isIntersecting) { mo.disconnect(); initMap(); } }, { rootMargin: "400px 0px" });
+      mo.observe(mapEl);
+    } else initMap();
+  }
+
+  // Instagram/Facebook: Adressen hier eintragen; solange leer, führt das Symbol nirgendwohin
+  const SOCIAL = { instagram: "", facebook: "" };
+  document.querySelectorAll("a[data-social]").forEach((a) => {
+    const url = SOCIAL[a.dataset.social];
+    if (url) a.href = url;
+    else a.addEventListener("click", (e) => e.preventDefault());
+  });
+
   // WhatsApp-Links ohne Formular: vorbereitete Nachricht in der Sprache der Seite
   onLang(() => {
     document.querySelectorAll("a[data-wa-text]").forEach((a) => {

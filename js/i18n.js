@@ -115,6 +115,10 @@ window.KT_I18N = {
     "contact.text": "Sie wissen nicht genau, welches Teil Sie brauchen? Rufen Sie an, schreiben Sie uns oder kommen Sie mit Ihrem Fahrzeugschein vorbei.",
     "contact.route": "Route planen",
     "contact.wa": "WhatsApp schreiben",
+    "contact.map": "Karte: Kaufteile GmbH, Corneliusstraße 129, Düsseldorf",
+    "contact.bldAlt": "3D-Ansicht: Kaufteile GmbH, Corneliusstraße 129",
+    "contact.call": "Anrufen: 0172 518 73 88",
+    "contact.mail": "E-Mail: a.farhan@kt-fahrzeugteile.de",
 
     "footer.label": "Footer",
     "footer.imprint": "Impressum",
@@ -234,6 +238,10 @@ window.KT_I18N = {
     "contact.text": "Not sure which part you need? Call us, message us or come by with your vehicle registration.",
     "contact.route": "Get directions",
     "contact.wa": "Message on WhatsApp",
+    "contact.map": "Map: Kaufteile GmbH, Corneliusstraße 129, Düsseldorf",
+    "contact.bldAlt": "3D view: Kaufteile GmbH, Corneliusstraße 129",
+    "contact.call": "Call: +49 172 518 73 88",
+    "contact.mail": "Email: a.farhan@kt-fahrzeugteile.de",
 
     "footer.label": "Footer",
     "footer.imprint": "Legal notice",
@@ -353,6 +361,10 @@ window.KT_I18N = {
     "contact.text": "Hangi parçaya ihtiyacınız olduğundan emin değil misiniz? Bizi arayın, yazın ya da araç ruhsatınızla uğrayın.",
     "contact.route": "Yol tarifi",
     "contact.wa": "WhatsApp'tan yaz",
+    "contact.map": "Harita: Kaufteile GmbH, Corneliusstraße 129, Düsseldorf",
+    "contact.bldAlt": "3D görünüm: Kaufteile GmbH, Corneliusstraße 129",
+    "contact.call": "Ara: +49 172 518 73 88",
+    "contact.mail": "E-posta: a.farhan@kt-fahrzeugteile.de",
 
     "footer.label": "Alt bilgi",
     "footer.imprint": "Künye",
@@ -472,6 +484,10 @@ window.KT_I18N = {
     "contact.text": "لست متأكداً من القطعة التي تحتاجها؟ اتصل بنا أو راسلنا أو تعال إلينا مع ورقة السيارة.",
     "contact.route": "الاتجاهات",
     "contact.wa": "راسلنا على واتساب",
+    "contact.map": "الخريطة: Kaufteile GmbH، Corneliusstraße 129، دوسلدورف",
+    "contact.bldAlt": "منظر ثلاثي الأبعاد: Kaufteile GmbH، Corneliusstraße 129",
+    "contact.call": "اتصال: 0172 518 73 88",
+    "contact.mail": "إيميل: a.farhan@kt-fahrzeugteile.de",
 
     "footer.label": "تذييل الصفحة",
     "footer.imprint": "بيانات الشركة",
