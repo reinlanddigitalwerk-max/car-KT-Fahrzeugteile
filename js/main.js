@@ -540,14 +540,18 @@
     };
     const cache = {};
     const get = (n, r) => (cache[n] = cache[n] || tex(n, r));
-    const [gltf, ln, lw] = await Promise.all([
-      new Promise((ok, fail) => {
-        const gl = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gl.setMeshoptDecoder(MeshoptDecoder);
-        gl.load(D3 + "viertel.glb", ok, undefined, fail);
-      }),
-      get("light-near"), get("light-wide"),
+    const glb = (name) => new Promise((ok, fail) => {
+      const gl = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gl.setMeshoptDecoder(MeshoptDecoder);
+      gl.load(D3 + name, ok, undefined, fail);
+    });
+    const [gltf, ln, lw, movers, shade] = await Promise.all([
+      glb("viertel.glb"), get("light-near"), get("light-wide"), glb("movers.glb"), get("shade"),
       ...Object.values(TEX).map(([n, r]) => get(n, r)),
     ]);
+    // Menschen, Autos, Straßenbahn, Fahrtwind
+    const cars = {};
+    await Promise.all(["hatch", "sedan", "van", "tram"].map((k) => get("car-" + k).then((x) => { cars["car-" + k] = x; })));
+    const life = KTStreetLife({ gltf: movers, tex: cars, shade, touch: window.matchMedia("(hover: none)").matches });
     const jobs = [];
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
@@ -562,13 +566,15 @@
           .replace("#include <begin_vertex>", "#include <begin_vertex>\nvKt = (modelMatrix * vec4(position, 1.0)).xz;");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vKt;")
           .replace("#include <encodings_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0037), smoothstep(95.0, 232.0, length(vKt)));\n#include <encodings_fragment>");
+        if (n === "V_leaf") life.sway(sh);
       };
       o.material = m; o.frustumCulled = false;
       if (TEX[n]) jobs.push(get(...TEX[n]).then((x) => { m.map = x; }));
     });
     await Promise.all(jobs);
     const scene = new THREE.Scene(); scene.add(gltf.scene);
-    return scene;
+    scene.add(life.group);
+    return { scene, life };
   };
 
   const start3DMap = async () => {
@@ -579,16 +585,17 @@
     if (!window.MeshoptDecoder) libs.push(loadJS(V + "three/meshopt_decoder.js").catch(() => {}));
     if (!window.THREE) await loadJS(V + "three/three.min.js");
     if (!THREE.GLTFLoader) libs.push(loadJS(V + "three/GLTFLoader.js"));
+    if (!window.KTStreetLife) libs.push(loadJS("js/street-life.js"));
     await Promise.all(libs);
     // Kartenstil; ist der Kartendienst nicht erreichbar, bleibt das Viertel trotzdem sichtbar
     const styleP = fetch("https://tiles.openfreemap.org/styles/dark").then((r) => (r.ok ? r.json() : Promise.reject()))
       .catch(() => ({ version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0c0c0c" } }] }));
-    const [style, scene] = await Promise.all([styleP, loadQuarter()]);
+    const [style, { scene, life }] = await Promise.all([styleP, loadQuarter()]);
 
     const touch = window.matchMedia("(hover: none)").matches;
     const at = (east, north) => [BLD[0] + east / 69750, BLD[1] + north / 111250];   // Meter -> Grad
     const narrow = mapEl.clientWidth < 620;
-    const view = { center: at(6, -8), zoom: narrow ? 18.95 : 19.62, pitch: 74, bearing: -54 };
+    const view = { center: at(7, -6), zoom: narrow ? 19.2 : 20.0, pitch: 75, bearing: -50 };
     const map = new maplibregl.Map({
       container: mapEl, style, center: at(9, -6), zoom: 17.2, pitch: 35, bearing: -20, maxPitch: 80, maxZoom: 21.5, antialias: true,
       scrollZoom: false, dragPan: !touch, attributionControl: { compact: true, customAttribution: "Gebäude & Luftbild: Geobasis NRW" },
@@ -601,6 +608,18 @@
     const place = new THREE.Matrix4().makeTranslation(origin.x, origin.y, origin.z)
       .scale(new THREE.Vector3(s, -s, s))
       .multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), Math.PI / 2));
+    // Uhr der Szene: läuft nur, solange die Karte zu sehen ist (und keine reduzierte Bewegung gewünscht ist)
+    const clock = { t: 37, on: false, last: 0 };
+    const tick = (now) => {
+      if (!clock.on) return;
+      const dt = now - clock.last;
+      if (!touch || dt > 30) { clock.t += Math.min(dt, 100) / 1000; clock.last = now; map.triggerRepaint(); }
+      requestAnimationFrame(tick);
+    };
+    const run = (on) => { if (reduce || on === clock.on) return; clock.on = on; if (on) { clock.last = performance.now(); requestAnimationFrame(tick); } };
+    if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => run(en.isIntersecting)).observe(mapEl); else run(true);
+    window.ktClock = clock;
+
     const layer = {
       id: "kt-viertel", type: "custom", renderingMode: "3d",
       onAdd(m, gl) {
@@ -610,8 +629,12 @@
         this.renderer.autoClear = false;
       },
       render(gl, matrix) {
-        this.camera.projectionMatrix = new THREE.Matrix4().fromArray(matrix).multiply(place);
+        const pm = new THREE.Matrix4().fromArray(matrix).multiply(place);
+        this.camera.projectionMatrix = pm;
+        const eye = new THREE.Vector4(0, 0, 1, 0).applyMatrix4(pm.clone().invert());       // Kameraposition in Metern
+        life.update(clock.t, new THREE.Vector3(eye.x / eye.w, eye.y / eye.w, eye.z / eye.w));
         this.renderer.resetState();
+        this.renderer.clearStencil();
         this.renderer.render(scene, this.camera);
       },
     };
