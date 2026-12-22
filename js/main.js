@@ -511,10 +511,12 @@
     onLang(() => { if (dlg.open) fill(); });
   }
 
-  /* ---------- 3D-Karte: das Gebäude Corneliusstraße 129 steht in echter Größe auf der Straße ----------
-     MapLibre (Karte, Nachbarhäuser als 3D-Blöcke) + three.js (unser Blender-Modell als glTF).
-     Die Bibliotheken (~1,5 MB) werden erst geladen, wenn der Kontaktbereich in die Nähe kommt. */
-  const BLD = [6.7823596, 51.2096584];             // Mitte des Grundrisses (OSM way 151397720)
+  /* ---------- 3D-Karte: das echte Viertel rund um die Corneliusstraße 129 ----------
+     Modell aus Blender (assets/3d/viertel.glb): unser Haus nach Foto, 600 Nachbarhäuser aus dem amtlichen
+     LoD2-Modell, Boden aus dem Luftbild (Geobasis NRW, dl-de/zero-2-0). Licht und Schatten sind in Blender
+     vorberechnet (light-*.webp). MapLibre liefert Kamera, Bedienung und die Karte außen herum.
+     Alles wird erst geladen, wenn der Kontaktbereich in die Nähe kommt. */
+  const BLD = [6.7823596, 51.2096584];             // Nullpunkt des Modells
   const mapEl = $("#shopMap");
   const loadJS = (src) => new Promise((ok, fail) => {
     const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
@@ -522,35 +524,87 @@
   const loadCSS = (href) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); };
   const hasWebGL = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; } };
 
+  // Modell + Texturen laden; Ergebnis: eine fertige three.js-Szene
+  const loadQuarter = async () => {
+    const D3 = "assets/3d/";
+    const tex = (name, repeat) => new Promise((ok, fail) => new THREE.TextureLoader().load(D3 + name + ".webp", (x) => {
+      x.flipY = false; x.encoding = THREE.sRGBEncoding; x.anisotropy = 8;
+      if (repeat) x.wrapS = x.wrapT = THREE.RepeatWrapping;
+      ok(x);
+    }, undefined, fail));
+    const TEX = {
+      N_brick: ["brick", 1], N_glass: ["windows"], N_fasciaA: ["fascia-a"], N_fasciaB: ["fascia-b"], N_shop: ["shopfront"], N_gal: ["gallery"],
+      W_stucco: ["fac-stucco", 1], W_plain: ["fac-plain", 1], W_brick: ["fac-brick", 1], W_mod: ["fac-mod", 1], W_shop: ["fac-shop", 1], W_blank: ["fac-blank", 1],
+      G_far: ["ground-far"], G_mid: ["ground-near"], G_ground: ["ground-near"],
+      V_leaf: ["leaves"], V_sign: ["sign"], V_mark: ["mark"], V_street: ["street-sign"],
+    };
+    const cache = {};
+    const get = (n, r) => (cache[n] = cache[n] || tex(n, r));
+    const [gltf, ln, lw] = await Promise.all([
+      new Promise((ok, fail) => {
+        const gl = new THREE.GLTFLoader(); if (window.MeshoptDecoder) gl.setMeshoptDecoder(MeshoptDecoder);
+        gl.load(D3 + "viertel.glb", ok, undefined, fail);
+      }),
+      get("light-near"), get("light-wide"),
+      ...Object.values(TEX).map(([n, r]) => get(n, r)),
+    ]);
+    const jobs = [];
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const n = o.material.name, lit = n[0] === "N" ? ln : n[0] === "W" ? lw : null;
+      const m = new THREE.MeshBasicMaterial({ vertexColors: !!o.geometry.attributes.color, side: THREE.DoubleSide });
+      if (lit && n !== "N_lamp") { m.lightMap = lit; m.lightMapIntensity = 2 * Math.PI; }
+      if (n === "N_lamp") m.color.set(0xfff4dc);
+      if (n === "V_leaf") { m.alphaTest = 0.42; m.color.setScalar(1.75); }
+      // zum Rand hin ins Dunkel der Karte ausblenden
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vKt;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvKt = (modelMatrix * vec4(position, 1.0)).xz;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vKt;")
+          .replace("#include <encodings_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0037), smoothstep(95.0, 232.0, length(vKt)));\n#include <encodings_fragment>");
+      };
+      o.material = m; o.frustumCulled = false;
+      if (TEX[n]) jobs.push(get(...TEX[n]).then((x) => { m.map = x; }));
+    });
+    await Promise.all(jobs);
+    const scene = new THREE.Scene(); scene.add(gltf.scene);
+    return scene;
+  };
+
   const start3DMap = async () => {
     const V = "assets/vendor/";
     loadCSS(V + "maplibre/maplibre-gl.css");
-    if (!window.maplibregl) await loadJS(V + "maplibre/maplibre-gl.js");
+    const libs = [];
+    if (!window.maplibregl) libs.push(loadJS(V + "maplibre/maplibre-gl.js"));
+    if (!window.MeshoptDecoder) libs.push(loadJS(V + "three/meshopt_decoder.js").catch(() => {}));
     if (!window.THREE) await loadJS(V + "three/three.min.js");
-    if (!THREE.GLTFLoader) await loadJS(V + "three/GLTFLoader.js");
+    if (!THREE.GLTFLoader) libs.push(loadJS(V + "three/GLTFLoader.js"));
+    await Promise.all(libs);
+    // Kartenstil; ist der Kartendienst nicht erreichbar, bleibt das Viertel trotzdem sichtbar
+    const styleP = fetch("https://tiles.openfreemap.org/styles/dark").then((r) => (r.ok ? r.json() : Promise.reject()))
+      .catch(() => ({ version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0c0c0c" } }] }));
+    const [style, scene] = await Promise.all([styleP, loadQuarter()]);
+
     const touch = window.matchMedia("(hover: none)").matches;
-    const view = { center: [BLD[0] + 0.00012, BLD[1] - 0.00002], zoom: touch ? 18.6 : 19.1, pitch: 62, bearing: -104 };
+    const at = (east, north) => [BLD[0] + east / 69750, BLD[1] + north / 111250];   // Meter -> Grad
+    const narrow = mapEl.clientWidth < 620;
+    const view = { center: at(6, -8), zoom: narrow ? 18.95 : 19.62, pitch: 74, bearing: -54 };
     const map = new maplibregl.Map({
-      container: mapEl, style: "https://tiles.openfreemap.org/styles/dark",
-      center: BLD, zoom: 16.4, pitch: 0, bearing: 0, maxPitch: 75, antialias: true,
-      scrollZoom: false, dragPan: !touch, attributionControl: { compact: true },
+      container: mapEl, style, center: at(9, -6), zoom: 17.2, pitch: 35, bearing: -20, maxPitch: 80, maxZoom: 21.5, antialias: true,
+      scrollZoom: false, dragPan: !touch, attributionControl: { compact: true, customAttribution: "Gebäude & Luftbild: Geobasis NRW" },
     });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
+    window.ktMap = map;
 
-    // unser Gebäude als eigene 3D-Ebene
     const origin = maplibregl.MercatorCoordinate.fromLngLat(BLD, 0);
     const s = origin.meterInMercatorCoordinateUnits();
-    const grow = 1.012;                                // minimal größer als der OSM-Block darunter (kein Flimmern)
     const place = new THREE.Matrix4().makeTranslation(origin.x, origin.y, origin.z)
-      .scale(new THREE.Vector3(s * grow, -s * grow, s))
+      .scale(new THREE.Vector3(s, -s, s))
       .multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), Math.PI / 2));
     const layer = {
-      id: "kt-gebaeude", type: "custom", renderingMode: "3d",
+      id: "kt-viertel", type: "custom", renderingMode: "3d",
       onAdd(m, gl) {
-        this.camera = new THREE.Camera(); this.scene = new THREE.Scene();
-        this.scene.add(new THREE.HemisphereLight(0xc8d8ff, 0x2a2622, 0.95));
-        const sun = new THREE.DirectionalLight(0xffe4c4, 0.9); sun.position.set(1, 1.4, 0.8); this.scene.add(sun);
-        new THREE.GLTFLoader().load("assets/3d/kaufteile-corneliusstr-129.glb", (g) => { this.scene.add(g.scene); m.triggerRepaint(); });
+        this.camera = new THREE.Camera();
         this.renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true });
         this.renderer.outputEncoding = THREE.sRGBEncoding;
         this.renderer.autoClear = false;
@@ -558,28 +612,17 @@
       render(gl, matrix) {
         this.camera.projectionMatrix = new THREE.Matrix4().fromArray(matrix).multiply(place);
         this.renderer.resetState();
-        this.renderer.render(this.scene, this.camera);
+        this.renderer.render(scene, this.camera);
       },
     };
 
-    map.on("load", () => {
-      // Nachbarhäuser als dunkle 3D-Blöcke statt flacher Flächen
-      if (map.getLayer("building")) map.setLayoutProperty("building", "visibility", "none");
-      map.addLayer({
-        id: "gebaeude-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 14,
-        paint: {
-          "fill-extrusion-color": "#26262b",
-          "fill-extrusion-height": ["coalesce", ["get", "render_height"], 12],
-          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
-          "fill-extrusion-opacity": 0.92,
-        },
-      });
+    map.once("style.load", () => {
       map.addLayer(layer);
       mapEl.classList.add("is-live");
       // Quellenangabe eingeklappt starten (ⓘ öffnet sie)
       mapEl.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
       // Kamerafahrt: von oben auf die Straße hinunter
-      setTimeout(() => map.easeTo({ ...view, duration: reduce ? 0 : 3200, essential: true }), 250);
+      setTimeout(() => map.easeTo({ ...view, duration: reduce ? 0 : 3600, essential: true }), 350);
     });
     mapEl.addEventListener("dblclick", () => map.easeTo({ ...view, duration: 1200 }));
   };
