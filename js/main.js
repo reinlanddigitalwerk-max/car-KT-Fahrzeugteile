@@ -511,6 +511,38 @@
     onLang(() => { if (dlg.open) fill(); });
   }
 
+  /* ---------- Einblicke: Fotos groß ansehen (Pfeile, Tastatur, Wischen) ---------- */
+  const box = $("#lightbox"), shots = [...document.querySelectorAll(".shot__btn")];
+  if (box && typeof box.showModal === "function" && shots.length) {
+    let at = 0, startX = null, startY = 0, swiped = false;
+    const big = $("#lightboxImg");
+    const show = (i) => {
+      at = (i + shots.length) % shots.length;
+      const im = shots[at].querySelector("img");
+      big.width = im.getAttribute("width"); big.height = im.getAttribute("height");
+      big.src = im.getAttribute("src").replace("-s.webp", ".webp"); big.alt = im.alt;
+      $("#lightboxCap").textContent = shots[at].querySelector(".shot__cap").textContent;
+      $("#lightboxNum").textContent = `${at + 1} / ${shots.length}`;
+    };
+    const right = () => (document.documentElement.dir === "rtl" ? -1 : 1);   // Richtung von „weiter“
+    shots.forEach((b, i) => b.addEventListener("click", () => { show(i); box.showModal(); $("#lightboxClose").focus(); }));
+    $("#lightboxClose").addEventListener("click", () => box.close());
+    $("#lightboxPrev").addEventListener("click", () => show(at - 1));
+    $("#lightboxNext").addEventListener("click", () => show(at + 1));
+    box.addEventListener("close", () => shots[at].focus({ preventScroll: true }));
+    box.addEventListener("click", (e) => { if (!swiped && !e.target.closest("button, img")) box.close(); swiped = false; });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") show(at + right()); else if (e.key === "ArrowLeft") show(at - right());
+    });
+    box.addEventListener("touchstart", (e) => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; startY = e.touches[0].clientY; swiped = false; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY; startX = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = true; show(at + (dx < 0 ? 1 : -1) * right()); }
+    });
+    onLang(() => { if (box.open) show(at); });
+  }
+
   /* ---------- 3D-Karte: das echte Viertel rund um die Corneliusstraße 129 ----------
      Modell aus Blender (assets/3d/viertel.glb): unser Haus nach Foto, 600 Nachbarhäuser aus dem amtlichen
      LoD2-Modell, Boden aus dem Luftbild (Geobasis NRW, dl-de/zero-2-0). Licht und Schatten sind in Blender

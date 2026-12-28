@@ -386,6 +386,45 @@
       <div class="brands__track" id="brandsTrack"><!-- per JS gefüllt --></div>
     </section>
 
+    <!-- ===== Einblicke: echte Fotos vom Geschäft ===== -->
+    <section class="section section--dark gallery" id="einblicke" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="section__head">
+          <p class="kicker" data-i18n="gal.kicker">Einblicke</p>
+          <h2 id="gallery-title" data-i18n-html="gal.title">So sieht es <span class="red">bei uns aus.</span></h2>
+        </div>
+        <ul class="shots">
+          <li class="shot shot--strasse"><button type="button" class="shot__btn" data-shot="0" aria-haspopup="dialog" aria-controls="lightbox">
+            <img src="assets/img/shop/strasse-s.webp" srcset="assets/img/shop/strasse-s.webp 1000w, assets/img/shop/strasse.webp 1800w" sizes="(max-width: 1232px) 100vw, 1200px" width="1800" height="632" loading="lazy" decoding="async" alt="Ladenfront von KT Fahrzeugteile mit Firmenwagen an der Corneliusstraße" data-i18n-attr="alt:gal1.alt">
+            <span class="shot__cap" data-i18n="gal1.t">Corneliusstraße 129</span></button></li>
+          <li class="shot shot--front"><button type="button" class="shot__btn" data-shot="1" aria-haspopup="dialog" aria-controls="lightbox">
+            <img src="assets/img/shop/front-s.webp" srcset="assets/img/shop/front-s.webp 720w, assets/img/shop/front.webp 1800w" sizes="(max-width: 760px) 50vw, 400px" width="1800" height="1762" loading="lazy" decoding="async" alt="Schaufenster von KT Fahrzeugteile mit Markenlogos" data-i18n-attr="alt:gal2.alt">
+            <span class="shot__cap" data-i18n="gal2.t">Unser Geschäft</span></button></li>
+          <li class="shot shot--werkstatt"><button type="button" class="shot__btn" data-shot="2" aria-haspopup="dialog" aria-controls="lightbox">
+            <img src="assets/img/shop/werkstatt-s.webp" srcset="assets/img/shop/werkstatt-s.webp 1000w, assets/img/shop/werkstatt.webp 1800w" sizes="(max-width: 760px) 100vw, 600px" width="1800" height="974" loading="lazy" decoding="async" alt="Werkstatthalle mit Hebebühne, Werkzeug und Sechseck-Beleuchtung" data-i18n-attr="alt:gal3.alt">
+            <span class="shot__cap" data-i18n="gal3.t">Werkstatthalle</span></button></li>
+          <li class="shot shot--marken"><button type="button" class="shot__btn" data-shot="3" aria-haspopup="dialog" aria-controls="lightbox">
+            <img src="assets/img/shop/marken-s.webp" srcset="assets/img/shop/marken-s.webp 720w, assets/img/shop/marken.webp 1364w" sizes="(max-width: 760px) 50vw, 400px" width="1364" height="1633" loading="lazy" decoding="async" alt="Fassade mit Logos von ATE, LuK, Elring, Liqui Moly, Topran und Textar" data-i18n-attr="alt:gal4.alt">
+            <span class="shot__cap" data-i18n="gal4.t">Starke Marken</span></button></li>
+          <li class="shot shot--warten"><button type="button" class="shot__btn" data-shot="4" aria-haspopup="dialog" aria-controls="lightbox">
+            <img src="assets/img/shop/warten-s.webp" srcset="assets/img/shop/warten-s.webp 720w, assets/img/shop/warten.webp 1360w" sizes="(max-width: 760px) 50vw, 400px" width="1360" height="1800" loading="lazy" decoding="async" alt="Wartebereich mit grünen Sesseln, Tisch und Pflanze" data-i18n-attr="alt:gal5.alt">
+            <span class="shot__cap" data-i18n="gal5.t">Wartebereich</span></button></li>
+          <li class="shot shot--hof"><button type="button" class="shot__btn" data-shot="5" aria-haspopup="dialog" aria-controls="lightbox">
+            <img src="assets/img/shop/hof-s.webp" srcset="assets/img/shop/hof-s.webp 1000w, assets/img/shop/hof.webp 1800w" sizes="(max-width: 760px) 100vw, 500px" width="1800" height="845" loading="lazy" decoding="async" alt="Überdachte Einfahrt mit zwei Sportwagen vor der offenen Werkstatt" data-i18n-attr="alt:gal6.alt">
+            <span class="shot__cap" data-i18n="gal6.t">Einfahrt &amp; Hof</span></button></li>
+          <li class="shot shot--transporter"><button type="button" class="shot__btn" data-shot="6" aria-haspopup="dialog" aria-controls="lightbox">
+            <img src="assets/img/shop/transporter-s.webp" srcset="assets/img/shop/transporter-s.webp 720w, assets/img/shop/transporter.webp 1800w" sizes="(max-width: 760px) 50vw, 400px" width="1800" height="1218" loading="lazy" decoding="async" alt="Weißer Firmenwagen mit KT-Fahrzeugteile-Logo" data-i18n-attr="alt:gal7.alt">
+            <span class="shot__cap" data-i18n="gal7.t">Unser Firmenwagen</span></button></li>
+        </ul>
+      </div>
+    </section>
+    <dialog class="lightbox" id="lightbox" aria-label="Foto" data-i18n-attr="aria-label:gal.kicker">
+      <figure class="lightbox__fig"><img id="lightboxImg" alt=""><figcaption><span id="lightboxCap" aria-live="polite"></span><span id="lightboxNum" dir="ltr"></span></figcaption></figure>
+      <button type="button" class="lightbox__btn lightbox__close" id="lightboxClose" aria-label="Schließen" data-i18n-attr="aria-label:dialog.close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button type="button" class="lightbox__btn lightbox__prev" id="lightboxPrev" aria-label="Vorheriges Foto" data-i18n-attr="aria-label:gal.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="lightbox__btn lightbox__next" id="lightboxNext" aria-label="Nächstes Foto" data-i18n-attr="aria-label:gal.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </dialog>
+
     <!-- ===== Kontakt ===== -->
     <section class="section section--dark" id="kontakt" aria-labelledby="contact-title">
       <div class="container visit">

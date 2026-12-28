@@ -1103,3 +1103,50 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
   .mapview { height: 440px; border-radius: 18px; }
   .social { width: 50px; height: 50px; }
 }
+
+/* ---------- Einblicke: Fotos vom Geschäft ---------- */
+.shots { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.shot { grid-column: span 3; height: clamp(260px, 29vw, 360px); }
+.shot--strasse { grid-column: 1 / -1; height: auto; aspect-ratio: 1800 / 632; }
+.shot--werkstatt { grid-column: span 6; }
+.shot--hof { grid-column: span 5; }
+.shot--transporter { grid-column: span 4; }
+.shot__btn {
+  position: relative; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; cursor: zoom-in;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: #fff; transition: border-color .3s;
+}
+.shot__btn img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.shot--strasse img { object-position: 100% 50%; }
+.shot--hof img { object-position: 12% 50%; }
+.shot--warten img { object-position: 40% 78%; }
+.shot--marken img { object-position: 40% 20%; }
+.shot__btn::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgba(5,5,6,.78)); pointer-events: none; }
+.shot--marken .shot__btn::after { background: linear-gradient(transparent, rgba(5,5,6,.94) 72%); }
+.shot__cap { position: absolute; z-index: 1; inset-inline: 16px; bottom: 13px; text-align: start; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.shot__btn:hover, .shot__btn:focus-visible { border-color: var(--neon); }
+.shot__btn:hover img, .shot__btn:focus-visible img { transform: scale(1.045); }
+.shot__btn:focus-visible { border-radius: var(--radius); }
+
+.lightbox { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(3,3,4,.94); color: #fff; overflow: hidden; touch-action: pan-y pinch-zoom; }
+.lightbox::backdrop { background: transparent; }
+.lightbox[open] { display: grid; place-items: center; animation: dlgIn .28s var(--ease); }
+.lightbox__fig { margin: 0; display: grid; gap: 12px; justify-items: center; }
+.lightbox__fig img { width: auto; height: auto; max-width: min(1500px, calc(100vw - 168px)); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); border-radius: var(--radius); }
+.lightbox__fig figcaption { display: flex; gap: 14px; font-size: 15px; font-weight: 600; }
+#lightboxNum { color: var(--grey); font-weight: 500; font-variant-numeric: tabular-nums; }
+.lightbox__btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: rgba(23,23,26,.85); color: #d4d4da; cursor: pointer; transition: color .2s, border-color .2s; }
+.lightbox__btn:hover { color: #fff; border-color: var(--neon); }
+.lightbox__btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lightbox__close { top: 18px; inset-inline-end: 18px; }
+.lightbox__prev { top: calc(50% - 24px); inset-inline-start: 18px; }
+.lightbox__next { top: calc(50% - 24px); inset-inline-end: 18px; }
+[dir="rtl"] .lightbox__prev svg, [dir="rtl"] .lightbox__next svg { transform: scaleX(-1); }
+@media (max-width: 760px) {
+  .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 10px; }
+  .shot { grid-column: span 1; height: auto; aspect-ratio: 4 / 5; }
+  .shot--strasse, .shot--werkstatt, .shot--hof { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .shot__cap { inset-inline: 12px; bottom: 10px; font-size: 14px; }
+  .lightbox__fig img { max-width: 100vw; max-height: calc(100vh - 220px); border-radius: 0; }
+  .lightbox__prev, .lightbox__next { top: auto; bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } .shot__btn img { transition: none; } .shot__btn:hover img { transform: none; } }
