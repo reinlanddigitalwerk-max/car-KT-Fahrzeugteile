@@ -1,6 +1,6 @@
 # KT-Fahrzeugteile GmbH – Website (Entwurf)
 
-Statische One-Page-Website für **KT-Fahrzeugteile GmbH**, Corneliusstr. 129, 40215 Düsseldorf.
+Statische Website (jeder Bereich als eigene Seite mit Schiebe-Übergang, alles in `index.html`) für **KT-Fahrzeugteile GmbH**, Corneliusstr. 129, 40215 Düsseldorf.
 
 - `index.html` – Seite (Hero mit Video-Bühne, Teilefinder, Kategorien, Angebot des Tages, Aktionen, Service, Marken, Kontakt)
 - `css/style.css` – Design (Schwarz/Weiß + Rot)

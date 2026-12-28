@@ -224,16 +224,6 @@
     }
   }
 
-  /* ---------- Logo / „Start“: ganz nach oben ----------
-     Der Header ist „sticky“, ein Sprung auf #top würde deshalb nichts tun. */
-  document.querySelectorAll('a[href="#top"]').forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });   // sofort ganz nach oben (überschreibt scroll-behavior: smooth)
-      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-    });
-  });
-
   /* ---------- Mobiles Menü ---------- */
   const burger = $("#burger"), nav = $("#nav");
   if (burger && nav) {
@@ -247,19 +237,114 @@
     });
   }
 
-  /* ---------- Aktiver Menüpunkt ---------- */
-  const links = [...document.querySelectorAll(".nav a")];
-  const sections = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const id = "#" + en.target.id;
-        links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
-      });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach((s) => io.observe(s));
+  /* ---------- Seiten: jeder Bereich ist eine eigene Seite ----------
+     Wechsel über Menü, Links, Weiter/Zurück, Browser-Zurück oder Weiterscrollen
+     am Seitenende. Die neue Seite schiebt sich über die alte (bei Arabisch gespiegelt). */
+  const VIEWS = [["start", "nav.home"], ["teilefinder", "finder.kicker"], ["kategorien", "nav.cats"], ["service", "nav.service"], ["einblicke", "gal.kicker"], ["kontakt", "nav.contact"]];
+  const viewIdx = (id) => VIEWS.findIndex(([v]) => v === id);
+  const viewEl = Object.fromEntries(VIEWS.map(([id]) => [id, $(`.view[data-view="${id}"]`)]));
+  const viewOf = (hash) => { const id = (hash || "").replace(/^#/, ""); return !id || id === "top" ? "start" : id === "marken" ? "service" : viewEl[id] ? id : null; };
+  let view = "start", moving = false, queued = null, restUntil = 0;
+  const jump = (y) => window.scrollTo({ top: y, left: 0, behavior: "instant" });
+  const hist = (fn, state, id) => { try { history[fn](state, "", id === "start" ? location.pathname + location.search : "#" + id); } catch (_) {} };
+
+  // Restschwung vom Mausrad soll die neue Seite nicht gleich verschieben
+  const stopWheel = (e) => { if (e.cancelable && !e.ctrlKey) e.preventDefault(); };
+  const holdWheel = (on) => window[on ? "addEventListener" : "removeEventListener"]("wheel", stopWheel, { passive: false });
+
+  // Bilder der Nachbarseiten vorab laden, damit beim Wechsel nichts nachploppt
+  const warm = (id) => viewEl[id] && viewEl[id].querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = "eager"; });
+  const warmNear = () => setTimeout(() => [1, -1].forEach((d) => { const n = VIEWS[viewIdx(view) + d]; if (n) warm(n[0]); }), 1200);
+
+  const syncView = () => {
+    document.querySelectorAll(".nav a, .footer__nav a").forEach((a) => {
+      const on = viewOf(a.getAttribute("href")) === view;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.title = view === "start" ? t("meta.title") : `${t(VIEWS[viewIdx(view)][1])} – KT-Fahrzeugteile GmbH`;
+  };
+
+  function showView(id, { push = true, y = 0, focus = true } = {}) {
+    if (!viewEl[id]) return;
+    if (moving) { queued = [id, { push, y, focus }]; return; }
+    if (id === view) { window.scrollTo({ top: y, behavior: reduce ? "instant" : "smooth" }); return; }
+    const from = viewEl[view], to = viewEl[id], fwd = viewIdx(id) > viewIdx(view);
+    if (push) { hist("replaceState", { y: window.scrollY }, view); hist("pushState", { y: 0 }, id); }
+    warm(id);
+    const top = from.getBoundingClientRect().top;
+    view = id; moving = true; holdWheel(true);
+    syncView();
+    const done = () => {
+      from.classList.remove("is-on", "is-leaving"); from.style.top = ""; from.inert = false;
+      to.classList.remove("is-entering");
+      moving = false; restUntil = performance.now() + 500;
+      setTimeout(() => { if (!moving) holdWheel(false); }, 350);
+      if (focus) { const h = to.querySelector("h1, h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+      warmNear();
+      if (queued) { const q = queued; queued = null; if (q[0] !== view) showView(...q); }
+    };
+    to.classList.add("is-on");
+    if (reduce || !to.animate) { from.classList.remove("is-on"); jump(y); done(); return; }
+    from.classList.add("is-leaving"); from.style.top = `${top}px`; from.inert = true;
+    to.classList.add("is-entering");
+    jump(y);
+    // vorwärts: neue Seite schiebt sich darüber · zurück: alte Seite gibt die vorige wieder frei
+    const s = document.documentElement.dir === "rtl" ? -1 : 1, opt = { duration: 720, easing: "cubic-bezier(.6,.05,.15,1)", fill: "both" };
+    const under = [{ transform: `translateX(${-30 * s}%)`, filter: "brightness(.35)" }, { transform: "none", filter: "brightness(1)" }];
+    const over = [{ transform: `translateX(${100 * s}%)` }, { transform: "none" }];
+    from.style.zIndex = fwd ? 1 : 3; to.style.zIndex = fwd ? 3 : 1;
+    const a = from.animate(fwd ? [...under].reverse() : [...over].reverse(), opt), b = to.animate(fwd ? over : under, opt);
+    Promise.all([a.finished, b.finished]).catch(() => {}).then(() => { done(); a.cancel(); b.cancel(); from.style.zIndex = to.style.zIndex = ""; });
   }
+
+  // Weiter/Zurück am Ende jeder Seite
+  VIEWS.forEach(([id], i) => {
+    const link = (n, dir) => n ? `<a class="pager__a pager__a--${dir}" href="#${n[0] === "start" ? "top" : n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span><small data-i18n="pager.${dir}"></small><b data-i18n="${n[1]}"></b></span></a>` : "";
+    viewEl[id].insertAdjacentHTML("beforeend", `<nav class="pager container" data-i18n-attr="aria-label:pager.label">${link(VIEWS[i - 1], "prev")}${link(VIEWS[i + 1], "next")}</nav>`);
+  });
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || a.dataset.cat || a.dataset.social || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const id = viewOf(a.getAttribute("href"));
+    if (id) showView(id);
+  });
+  document.addEventListener("pointerover", (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); const id = a && viewOf(a.getAttribute("href")); if (id) warm(id); });
+  window.addEventListener("popstate", (e) => showView(viewOf(location.hash) || view, { push: false, y: (e.state && e.state.y) || 0 }));
+
+  // Am Seitenende weiterscrollen = nächste Seite, ganz oben hochscrollen = vorige Seite
+  const atEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const step = (d) => { const n = VIEWS[viewIdx(view) + d]; if (n) showView(n[0]); };
+  const blocked = (el) => moving || performance.now() < restUntil || $("dialog[open]") || (el.closest && el.closest("select, .lang__menu, .nav.is-open"));
+  let acc = 0, armed = 0, lastWheel = 0;
+  window.addEventListener("wheel", (e) => {
+    const now = performance.now(), fresh = now - lastWheel > 160, d = Math.sign(e.deltaY);
+    lastWheel = now;
+    if (blocked(e.target) || e.ctrlKey || !d || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { armed = 0; return; }
+    const at = d > 0 ? atEnd() : window.scrollY <= 1;
+    if (!at) { armed = 0; acc = 0; return; }
+    if (armed !== d) { if (!fresh) return; armed = d; acc = 0; }   // Schwung vom Scrollen zählt nicht, erst neu ansetzen
+    acc += Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1);
+    if (acc >= 220) { armed = 0; acc = 0; setTimeout(() => step(d), 0); }
+  }, { passive: true });
+  let touch0 = null;
+  window.addEventListener("touchstart", (e) => {
+    touch0 = e.touches.length === 1 && atEnd() && !blocked(e.target) && !e.target.closest(".mapview, .finder__cats") ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, { passive: true });
+  window.addEventListener("touchend", (e) => {
+    if (!touch0) return;
+    const dx = e.changedTouches[0].clientX - touch0[0], dy = touch0[1] - e.changedTouches[0].clientY; touch0 = null;
+    if (dy > 90 && dy > Math.abs(dx) * 1.5 && atEnd()) step(1);
+  }, { passive: true });
+
+  // Direkter Aufruf, z. B. …/#kontakt
+  try { history.scrollRestoration = "manual"; } catch (_) {}
+  { const id = viewOf(location.hash) || "start";
+    if (id !== "start") { viewEl.start.classList.remove("is-on"); viewEl[id].classList.add("is-on"); view = id; warm(id); jump(0); window.addEventListener("load", () => jump(0), { once: true }); }
+    warmNear(); }
+  onLang(syncView);
 
   /* ---------- Teilefinder ----------
      Drei Sucharten (Tabs): Fahrzeug wählen · HSN/TSN · Teilenummer.
@@ -385,19 +470,19 @@
       setCategory(tile.dataset.cat);
       const active = tabs.find((tb) => tb.getAttribute("aria-selected") === "true");
       if (active && active.id === "tab-nr") selectTab(tabs[0]);
-      finder.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      showView("teilefinder", { focus: false });
       const panel = finder.querySelector(".finder__panel:not([hidden])");
       const sel = panel && panel.querySelector(".teil-select");
-      if (sel) setTimeout(() => { sel.focus({ preventScroll: true }); try { sel.showPicker && sel.showPicker(); } catch (_) {} }, reduce ? 0 : 650);
+      if (sel) setTimeout(() => { sel.focus({ preventScroll: true }); try { sel.showPicker && sel.showPicker(); } catch (_) {} }, reduce ? 0 : 760);
     });
 
     // Anfrage aus dem Service-Fenster: passenden Tab öffnen und hinspringen
     document.addEventListener("kt:finder", (e) => {
       const want = e.detail && e.detail.tab === "kba" ? "tab-kba" : "tab-auto";
       selectTab(tabs.find((tb) => tb.id === want) || tabs[0]);
-      finder.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      showView("teilefinder", { focus: false });
       const first = want === "tab-kba" ? $("#f-hsn") : $("#f-marke");
-      setTimeout(() => first && first.focus({ preventScroll: true }), reduce ? 0 : 600);
+      setTimeout(() => first && first.focus({ preventScroll: true }), reduce ? 0 : 760);
     });
 
     // Sprache gewechselt: dynamische Listen neu beschriften

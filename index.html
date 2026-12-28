@@ -50,8 +50,11 @@
       </a>
 
       <nav class="nav" id="nav" aria-label="Hauptnavigation" data-i18n-attr="aria-label:nav.label">
+        <a class="nav__more" href="#top" data-i18n="nav.home">Start</a>
+        <a class="nav__more" href="#teilefinder" data-i18n="finder.kicker">Teilefinder</a>
         <a href="#kategorien" data-i18n="nav.cats">Kategorien</a>
         <a href="#service" data-i18n="nav.service">Service</a>
+        <a href="#einblicke" data-i18n="gal.kicker">Einblicke</a>
         <a href="#kontakt" data-i18n="nav.contact">Kontakt</a>
       </nav>
 
@@ -79,6 +82,8 @@
   </header>
 
   <main>
+    <!-- ########## Seite: start ########## -->
+    <div class="view is-on" data-view="start">
     <!-- ===== Hero: Video-Bühne (Düsseldorf, Rheinkniebrücke) ===== -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__frame">
@@ -123,6 +128,10 @@
       <div class="suppliers__track" id="suppliersTrack"><!-- per JS gefüllt --></div>
     </section>
 
+    </div>
+
+    <!-- ########## Seite: teilefinder ########## -->
+    <div class="view" data-view="teilefinder">
     <!-- ===== Teilefinder: Suche nach Fahrzeug, HSN/TSN oder Teilenummer ===== -->
     <section class="finder-wrap" id="teilefinder" aria-labelledby="finder-title">
       <div class="container">
@@ -248,6 +257,10 @@
       </div>
     </section>
 
+    </div>
+
+    <!-- ########## Seite: kategorien ########## -->
+    <div class="view" data-view="kategorien">
     <!-- ===== Kategorien ===== -->
     <section class="section section--dark" id="kategorien" aria-labelledby="cat-title">
       <div class="container">
@@ -290,6 +303,10 @@
       </div>
     </section>
 
+    </div>
+
+    <!-- ########## Seite: service ########## -->
+    <div class="view" data-view="service">
     <!-- ===== Warum KT ===== -->
     <section class="section section--dark" id="service" aria-labelledby="why-title">
       <div class="container why">
@@ -346,6 +363,10 @@
       <div class="suppliers__track" id="brandsTrack"><!-- per JS gefüllt --></div>
     </section>
 
+    </div>
+
+    <!-- ########## Seite: einblicke ########## -->
+    <div class="view" data-view="einblicke">
     <!-- ===== Einblicke: echte Fotos vom Geschäft ===== -->
     <section class="section section--dark gallery" id="einblicke" aria-labelledby="gallery-title">
       <div class="container">
@@ -382,6 +403,10 @@
       <button type="button" class="lightbox__btn lightbox__next" id="lightboxNext" aria-label="Nächstes Foto" data-i18n-attr="aria-label:gal.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </dialog>
 
+    </div>
+
+    <!-- ########## Seite: kontakt ########## -->
+    <div class="view" data-view="kontakt">
     <!-- ===== Kontakt ===== -->
     <section class="section section--dark" id="kontakt" aria-labelledby="contact-title">
       <div class="container visit">
@@ -419,6 +444,7 @@
         </ul>
       </div>
     </section>
+    </div>
   </main>
 
   <!-- ===== Footer ===== -->
