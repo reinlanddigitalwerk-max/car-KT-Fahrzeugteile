@@ -240,7 +240,7 @@
   /* ---------- Seiten: jeder Bereich ist eine eigene Seite ----------
      Gewechselt wird nur durch Anklicken (Menü, Links) oder Browser-Zurück,
      nie durch Scrollen. Die neue Seite schiebt sich über die alte (bei Arabisch gespiegelt). */
-  const VIEWS = [["start", "nav.home"], ["teilefinder", "finder.kicker"], ["kategorien", "nav.cats"], ["service", "nav.service"], ["einblicke", "gal.kicker"], ["kontakt", "nav.contact"]];
+  const VIEWS = [["start", "meta.title"], ["teilefinder", "finder.kicker"], ["kategorien", "nav.cats"], ["service", "nav.service"], ["einblicke", "gal.kicker"], ["kontakt", "nav.contact"]];
   const viewIdx = (id) => VIEWS.findIndex(([v]) => v === id);
   const viewEl = Object.fromEntries(VIEWS.map(([id]) => [id, $(`.view[data-view="${id}"]`)]));
   const viewOf = (hash) => { const id = (hash || "").replace(/^#/, ""); return !id || id === "top" ? "start" : id === "marken" ? "service" : viewEl[id] ? id : null; };
