@@ -1,6 +1,6 @@
-# Kaufteile GmbH – Website (Entwurf)
+# KT-Fahrzeugteile GmbH – Website (Entwurf)
 
-Statische One-Page-Website für **Kaufteile GmbH** (KT-Fahrzeugteile), Corneliusstr. 129, 40215 Düsseldorf.
+Statische One-Page-Website für **KT-Fahrzeugteile GmbH**, Corneliusstr. 129, 40215 Düsseldorf.
 
 - `index.html` – Seite (Hero mit Video-Bühne, Teilefinder, Kategorien, Angebot des Tages, Aktionen, Service, Marken, Kontakt)
 - `css/style.css` – Design (Schwarz/Weiß + Rot)

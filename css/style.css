@@ -581,7 +581,7 @@ button, input, select { font: inherit; }
 .promo:hover { border-color: rgba(61,255,154,.4); }
 .promo:hover .promo__link { color: var(--neon); }
 
-/* Warum Kaufteile */
+/* Warum KT-Fahrzeugteile */
 .usp { background: var(--surface); border-color: var(--edge); }
 
 /* Marken-Laufband dunkel */
@@ -1138,3 +1138,8 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
   .lightbox__prev, .lightbox__next { top: auto; bottom: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } .shot__btn img { transition: none; } .shot__btn:hover img { transform: none; } }
+
+/* Firmenname im Kicker bleibt auf schmalen Handys in einer Zeile */
+@media (max-width: 420px) {
+  .why__intro .kicker { letter-spacing: .06em; white-space: nowrap; }
+}

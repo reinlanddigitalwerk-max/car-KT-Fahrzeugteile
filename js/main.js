@@ -1,4 +1,4 @@
-/* Kaufteile GmbH – Interaktionen */
+/* KT-Fahrzeugteile GmbH – Interaktionen */
 (() => {
   "use strict";
 
