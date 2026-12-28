@@ -109,9 +109,14 @@ button, input, select { font: inherit; }
 }
 .header__inner { display: flex; align-items: center; gap: 24px; min-height: 76px; }
 .brand { display: flex; align-items: center; margin-right: auto; }
-.logo { display: block; height: auto; overflow: visible; }
-.logo--compact { width: 230px; }
-.logo--full { width: 300px; }
+.logo { display: flex; align-items: center; direction: ltr; }   /* Emblem + Schriftzug */
+.logo img { flex: none; height: auto; }
+.logo--compact { gap: 11px; }
+.logo--compact img:first-child { width: 76px; }
+.logo--compact img:last-child { width: 196px; }
+.logo--full { gap: 16px; }
+.logo--full img:first-child { width: 108px; }
+.logo--full img:last-child { width: min(270px, 100vw - 170px); }
 
 .nav { display: flex; gap: 4px; }
 .nav a {
@@ -393,7 +398,7 @@ button, input, select { font: inherit; }
 .why { display: grid; grid-template-columns: 1fr 1.25fr; gap: 64px; align-items: center; }
 .why__intro p { margin-top: 18px; color: var(--grey-2); max-width: 440px; }
 .kicker--light { color: var(--neon); text-shadow: 0 0 8px rgba(61,255,154,.5); }
-.why__emblem { width: 220px; height: 220px; margin-top: 28px; }
+.why__emblem { width: 270px; height: auto; margin-top: 28px; }
 .usps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .usp { padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, #111114, #0a0a0b); transition: border-color .3s; }
 .usp:hover { border-color: rgba(255,255,255,.3); }
@@ -472,7 +477,9 @@ button, input, select { font: inherit; }
 @media (max-width: 640px) {
   .topbar__inner { justify-content: center; }
   .topbar__inner > .topbar__item { display: none; }
-  .logo--compact { width: 176px; }
+  .logo--compact { gap: 8px; }
+  .logo--compact img:first-child { width: 58px; }
+  .logo--compact img:last-child { width: clamp(104px, 100vw - 250px, 150px); }
   .hero__lead { font-size: 15.5px; }
   .finder { padding: 22px 18px; }
   .finder__fields { grid-template-columns: 1fr; }
@@ -841,7 +848,6 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
   [dir="rtl"] .hero__toggle { left: 12px; right: auto; }
 }
 /* Logo-Wortmarke (SVG-Text) immer links-nach-rechts, sonst verrutscht sie in RTL */
-.logo, .logo text { direction: ltr; unicode-bidi: isolate; }
 
 /* ---------- Marken-Laufband mit Logos (grau, beim Überfahren weiß) ---------- */
 
