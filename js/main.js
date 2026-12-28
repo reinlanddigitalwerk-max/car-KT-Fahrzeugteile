@@ -238,26 +238,22 @@
   }
 
   /* ---------- Seiten: jeder Bereich ist eine eigene Seite ----------
-     Wechsel über Menü, Links, Weiter/Zurück, Browser-Zurück oder Weiterscrollen
-     am Seitenende. Die neue Seite schiebt sich über die alte (bei Arabisch gespiegelt). */
+     Gewechselt wird nur durch Anklicken (Menü, Links) oder Browser-Zurück,
+     nie durch Scrollen. Die neue Seite schiebt sich über die alte (bei Arabisch gespiegelt). */
   const VIEWS = [["start", "nav.home"], ["teilefinder", "finder.kicker"], ["kategorien", "nav.cats"], ["service", "nav.service"], ["einblicke", "gal.kicker"], ["kontakt", "nav.contact"]];
   const viewIdx = (id) => VIEWS.findIndex(([v]) => v === id);
   const viewEl = Object.fromEntries(VIEWS.map(([id]) => [id, $(`.view[data-view="${id}"]`)]));
   const viewOf = (hash) => { const id = (hash || "").replace(/^#/, ""); return !id || id === "top" ? "start" : id === "marken" ? "service" : viewEl[id] ? id : null; };
-  let view = "start", moving = false, queued = null, restUntil = 0;
+  let view = "start", moving = false, queued = null;
   const jump = (y) => window.scrollTo({ top: y, left: 0, behavior: "instant" });
   const hist = (fn, state, id) => { try { history[fn](state, "", id === "start" ? location.pathname + location.search : "#" + id); } catch (_) {} };
-
-  // Restschwung vom Mausrad soll die neue Seite nicht gleich verschieben
-  const stopWheel = (e) => { if (e.cancelable && !e.ctrlKey) e.preventDefault(); };
-  const holdWheel = (on) => window[on ? "addEventListener" : "removeEventListener"]("wheel", stopWheel, { passive: false });
 
   // Bilder der Nachbarseiten vorab laden, damit beim Wechsel nichts nachploppt
   const warm = (id) => viewEl[id] && viewEl[id].querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = "eager"; });
   const warmNear = () => setTimeout(() => [1, -1].forEach((d) => { const n = VIEWS[viewIdx(view) + d]; if (n) warm(n[0]); }), 1200);
 
   const syncView = () => {
-    document.querySelectorAll(".nav a, .footer__nav a").forEach((a) => {
+    document.querySelectorAll(".nav a, .footer__nav a, .header__cta").forEach((a) => {
       const on = viewOf(a.getAttribute("href")) === view;
       a.classList.toggle("is-active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -273,13 +269,12 @@
     if (push) { hist("replaceState", { y: window.scrollY }, view); hist("pushState", { y: 0 }, id); }
     warm(id);
     const top = from.getBoundingClientRect().top;
-    view = id; moving = true; holdWheel(true);
+    view = id; moving = true;
     syncView();
     const done = () => {
       from.classList.remove("is-on", "is-leaving"); from.style.top = ""; from.inert = false;
       to.classList.remove("is-entering");
-      moving = false; restUntil = performance.now() + 500;
-      setTimeout(() => { if (!moving) holdWheel(false); }, 350);
+      moving = false;
       if (focus) { const h = to.querySelector("h1, h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
       warmNear();
       if (queued) { const q = queued; queued = null; if (q[0] !== view) showView(...q); }
@@ -298,12 +293,6 @@
     Promise.all([a.finished, b.finished]).catch(() => {}).then(() => { done(); a.cancel(); b.cancel(); from.style.zIndex = to.style.zIndex = ""; });
   }
 
-  // Weiter/Zurück am Ende jeder Seite
-  VIEWS.forEach(([id], i) => {
-    const link = (n, dir) => n ? `<a class="pager__a pager__a--${dir}" href="#${n[0] === "start" ? "top" : n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span><small data-i18n="pager.${dir}"></small><b data-i18n="${n[1]}"></b></span></a>` : "";
-    viewEl[id].insertAdjacentHTML("beforeend", `<nav class="pager container" data-i18n-attr="aria-label:pager.label">${link(VIEWS[i - 1], "prev")}${link(VIEWS[i + 1], "next")}</nav>`);
-  });
-
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a || a.dataset.cat || a.dataset.social || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -313,31 +302,6 @@
   });
   document.addEventListener("pointerover", (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); const id = a && viewOf(a.getAttribute("href")); if (id) warm(id); });
   window.addEventListener("popstate", (e) => showView(viewOf(location.hash) || view, { push: false, y: (e.state && e.state.y) || 0 }));
-
-  // Am Seitenende weiterscrollen = nächste Seite, ganz oben hochscrollen = vorige Seite
-  const atEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-  const step = (d) => { const n = VIEWS[viewIdx(view) + d]; if (n) showView(n[0]); };
-  const blocked = (el) => moving || performance.now() < restUntil || $("dialog[open]") || (el.closest && el.closest("select, .lang__menu, .nav.is-open"));
-  let acc = 0, armed = 0, lastWheel = 0;
-  window.addEventListener("wheel", (e) => {
-    const now = performance.now(), fresh = now - lastWheel > 160, d = Math.sign(e.deltaY);
-    lastWheel = now;
-    if (blocked(e.target) || e.ctrlKey || !d || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { armed = 0; return; }
-    const at = d > 0 ? atEnd() : window.scrollY <= 1;
-    if (!at) { armed = 0; acc = 0; return; }
-    if (armed !== d) { if (!fresh) return; armed = d; acc = 0; }   // Schwung vom Scrollen zählt nicht, erst neu ansetzen
-    acc += Math.abs(e.deltaY) * (e.deltaMode ? 33 : 1);
-    if (acc >= 220) { armed = 0; acc = 0; setTimeout(() => step(d), 0); }
-  }, { passive: true });
-  let touch0 = null;
-  window.addEventListener("touchstart", (e) => {
-    touch0 = e.touches.length === 1 && atEnd() && !blocked(e.target) && !e.target.closest(".mapview, .finder__cats") ? [e.touches[0].clientX, e.touches[0].clientY] : null;
-  }, { passive: true });
-  window.addEventListener("touchend", (e) => {
-    if (!touch0) return;
-    const dx = e.changedTouches[0].clientX - touch0[0], dy = touch0[1] - e.changedTouches[0].clientY; touch0 = null;
-    if (dy > 90 && dy > Math.abs(dx) * 1.5 && atEnd()) step(1);
-  }, { passive: true });
 
   // Direkter Aufruf, z. B. …/#kontakt
   try { history.scrollRestoration = "manual"; } catch (_) {}

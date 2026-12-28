@@ -451,7 +451,7 @@ button, input, select { font: inherit; }
   .why, .contact { grid-template-columns: 1fr; gap: 48px; }
   .contact__card { max-width: 560px; }
 }
-@media (max-width: 1060px) {
+@media (max-width: 1239px) {
   .burger { display: block; }
   .header__actions .btn { display: none; }
   .nav {
@@ -1143,25 +1143,7 @@ main { position: relative; overflow-x: clip; background: var(--black); }
 .view[data-view="teilefinder"] .finder-wrap { padding: clamp(32px, 6vw, 80px) 0 40px; }
 .view .section { padding: clamp(48px, 6vw, 84px) 0 56px; }
 .view .section--tight { padding-top: 0; }
-.nav__more { display: none; }
-
-.pager { display: flex; gap: 14px; margin-top: auto; padding-top: 28px; padding-bottom: 40px; }
-.pager__a { display: flex; align-items: center; gap: 14px; min-width: 200px; padding: 14px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: #fff; transition: border-color .25s, color .25s; }
-.pager__a--next { margin-inline-start: auto; flex-direction: row-reverse; text-align: end; }
-.pager__a > span { flex: 1; display: grid; line-height: 1.3; }
-.pager__a small { font-size: 13px; color: var(--grey-2); }
-.pager__a b { font-family: var(--font-head); font-size: 17px; }
-.pager__a svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--neon); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
-.pager__a--prev svg, [dir="rtl"] .pager__a--next svg { transform: scaleX(-1); }
-[dir="rtl"] .pager__a--prev svg { transform: none; }
-.pager__a:hover, .pager__a:focus-visible { border-color: var(--neon); }
-.pager__a:hover svg { transform: translateX(5px); }
-.pager__a--prev:hover svg, [dir="rtl"] .pager__a--next:hover svg { transform: translateX(-5px) scaleX(-1); }
-[dir="rtl"] .pager__a--prev:hover svg { transform: translateX(5px); }
-@media (max-width: 1060px) { .nav__more { display: block; } }
+@media (min-width: 1240px) { .nav a { padding-inline: 10px; } }
 @media (max-width: 640px) {
   .view { min-height: calc(100vh - 73px); min-height: calc(100svh - 73px); }
-  .pager { gap: 10px; padding-top: 20px; padding-bottom: 28px; }
-  .pager__a { flex: 1 1 0; min-width: 0; padding: 12px 14px; gap: 10px; }
-  .pager__a b { font-size: 15px; }
 }
