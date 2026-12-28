@@ -240,11 +240,14 @@
   /* ---------- Seiten: jeder Bereich ist eine eigene Seite ----------
      Gewechselt wird nur durch Anklicken (Menü, Links) oder Browser-Zurück,
      nie durch Scrollen. Die neue Seite schiebt sich über die alte (bei Arabisch gespiegelt). */
-  const VIEWS = [["start", "meta.title"], ["teilefinder", "finder.kicker"], ["kategorien", "nav.cats"], ["service", "nav.service"], ["einblicke", "gal.kicker"], ["kontakt", "nav.contact"]];
+  const VIEWS = [["start", "meta.title"], ["kategorien", "nav.cats"], ["service", "nav.service"], ["einblicke", "gal.kicker"], ["kontakt", "nav.contact"]];
   const viewIdx = (id) => VIEWS.findIndex(([v]) => v === id);
   const viewEl = Object.fromEntries(VIEWS.map(([id]) => [id, $(`.view[data-view="${id}"]`)]));
-  const viewOf = (hash) => { const id = (hash || "").replace(/^#/, ""); return !id || id === "top" ? "start" : id === "marken" ? "service" : viewEl[id] ? id : null; };
+  const viewOf = (hash) => { const id = (hash || "").replace(/^#/, ""); return !id || id === "top" || id === "teilefinder" ? "start" : id === "marken" ? "service" : viewEl[id] ? id : null; };
   let view = "start", moving = false, queued = null;
+  // Der Teilefinder steht auf der Startseite: #teilefinder öffnet sie direkt an dieser Stelle
+  const atOf = (hash) => hash === "#teilefinder" ? "teilefinder" : null;
+  const yOf = (at) => Math.max(0, Math.round(document.getElementById(at).getBoundingClientRect().top + window.scrollY - $(".header").offsetHeight));
   const jump = (y) => window.scrollTo({ top: y, left: 0, behavior: "instant" });
   const hist = (fn, state, id) => { try { history[fn](state, "", id === "start" ? location.pathname + location.search : "#" + id); } catch (_) {} };
 
@@ -261,12 +264,16 @@
     document.title = view === "start" ? t("meta.title") : `${t(VIEWS[viewIdx(view)][1])} – KT-Fahrzeugteile GmbH`;
   };
 
-  function showView(id, { push = true, y = 0, focus = true } = {}) {
+  function showView(id, { push = true, y = 0, at = null, focus = true } = {}) {
     if (!viewEl[id]) return;
-    if (moving) { queued = [id, { push, y, focus }]; return; }
-    if (id === view) { window.scrollTo({ top: y, behavior: reduce ? "instant" : "smooth" }); return; }
+    if (moving) { queued = [id, { push, y, at, focus }]; return; }
+    if (id === view) {
+      if (push) hist("replaceState", null, at || id);
+      window.scrollTo({ top: at ? yOf(at) : y, behavior: reduce ? "instant" : "smooth" });
+      return;
+    }
     const from = viewEl[view], to = viewEl[id], fwd = viewIdx(id) > viewIdx(view);
-    if (push) { hist("replaceState", { y: window.scrollY }, view); hist("pushState", { y: 0 }, id); }
+    if (push) { hist("replaceState", { y: window.scrollY }, view === "start" ? atOf(location.hash) || view : view); hist("pushState", null, at || id); }
     warm(id);
     const top = from.getBoundingClientRect().top;
     view = id; moving = true;
@@ -275,15 +282,15 @@
       from.classList.remove("is-on", "is-leaving"); from.style.top = ""; from.inert = false;
       to.classList.remove("is-entering");
       moving = false;
-      if (focus) { const h = to.querySelector("h1, h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+      if (focus) { const h = (at ? document.getElementById(at) : to).querySelector("h1, h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
       warmNear();
-      if (queued) { const q = queued; queued = null; if (q[0] !== view) showView(...q); }
+      if (queued) { const q = queued; queued = null; if (q[0] !== view || q[1].at) showView(...q); }
     };
     to.classList.add("is-on");
-    if (reduce || !to.animate) { from.classList.remove("is-on"); jump(y); done(); return; }
+    if (reduce || !to.animate) { from.classList.remove("is-on"); jump(at ? yOf(at) : y); done(); return; }
     from.classList.add("is-leaving"); from.style.top = `${top}px`; from.inert = true;
     to.classList.add("is-entering");
-    jump(y);
+    jump(at ? yOf(at) : y);
     // vorwärts: neue Seite schiebt sich darüber · zurück: alte Seite gibt die vorige wieder frei
     const s = document.documentElement.dir === "rtl" ? -1 : 1, opt = { duration: 720, easing: "cubic-bezier(.6,.05,.15,1)", fill: "both" };
     const under = [{ transform: `translateX(${-30 * s}%)`, filter: "brightness(.35)" }, { transform: "none", filter: "brightness(1)" }];
@@ -298,15 +305,16 @@
     if (!a || a.dataset.cat || a.dataset.social || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     const id = viewOf(a.getAttribute("href"));
-    if (id) showView(id);
+    if (id) showView(id, { at: atOf(a.getAttribute("href")) });
   });
   document.addEventListener("pointerover", (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); const id = a && viewOf(a.getAttribute("href")); if (id) warm(id); });
-  window.addEventListener("popstate", (e) => showView(viewOf(location.hash) || view, { push: false, y: (e.state && e.state.y) || 0 }));
+  window.addEventListener("popstate", (e) => showView(viewOf(location.hash) || view, { push: false, y: (e.state && e.state.y) || 0, at: e.state ? null : atOf(location.hash) }));
 
   // Direkter Aufruf, z. B. …/#kontakt
   try { history.scrollRestoration = "manual"; } catch (_) {}
   { const id = viewOf(location.hash) || "start";
     if (id !== "start") { viewEl.start.classList.remove("is-on"); viewEl[id].classList.add("is-on"); view = id; warm(id); jump(0); window.addEventListener("load", () => jump(0), { once: true }); }
+    else if (atOf(location.hash)) { const go = () => jump(yOf("teilefinder")); go(); window.addEventListener("load", go, { once: true }); }
     warmNear(); }
   onLang(syncView);
 
@@ -434,7 +442,7 @@
       setCategory(tile.dataset.cat);
       const active = tabs.find((tb) => tb.getAttribute("aria-selected") === "true");
       if (active && active.id === "tab-nr") selectTab(tabs[0]);
-      showView("teilefinder", { focus: false });
+      showView("start", { at: "teilefinder", focus: false });
       const panel = finder.querySelector(".finder__panel:not([hidden])");
       const sel = panel && panel.querySelector(".teil-select");
       if (sel) setTimeout(() => { sel.focus({ preventScroll: true }); try { sel.showPicker && sel.showPicker(); } catch (_) {} }, reduce ? 0 : 760);
@@ -444,7 +452,7 @@
     document.addEventListener("kt:finder", (e) => {
       const want = e.detail && e.detail.tab === "kba" ? "tab-kba" : "tab-auto";
       selectTab(tabs.find((tb) => tb.id === want) || tabs[0]);
-      showView("teilefinder", { focus: false });
+      showView("start", { at: "teilefinder", focus: false });
       const first = want === "tab-kba" ? $("#f-hsn") : $("#f-marke");
       setTimeout(() => first && first.focus({ preventScroll: true }), reduce ? 0 : 760);
     });
