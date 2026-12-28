@@ -127,26 +127,21 @@
     ["valeo", "Valeo", 32], ["denso", "Denso", 24], ["trw", "TRW", 26], ["skf", "SKF", 24], ["castrol", "Castrol", 30],
     ["osram", "Osram", 26], ["zf", "ZF", 38],
   ];
-  const supTrack = $("#suppliersTrack");
-  if (supTrack) {
-    const row = (hidden) => SUPPLIERS.map(([id, name, h]) =>
-      `<img class="sup-logo" src="assets/img/suppliers/${id}.svg" alt="${hidden ? "" : name}" title="${name}" style="--h:${h}px" loading="lazy" decoding="async"${hidden ? ' aria-hidden="true"' : ""}>`).join("");
-    supTrack.innerHTML = row(false) + row(true);   // doppelt für das nahtlose Laufband
-  }
-
-  /* ---------- Marken-Laufband ---------- */
-  const BRANDS = ["Volkswagen", "Audi", "BMW", "Mercedes-Benz", "Opel", "Ford", "Škoda", "Seat", "Renault", "Peugeot", "Toyota", "Hyundai", "Kia", "Fiat", "Volvo", "Dacia"];
-  const LOGOS = window.KT_BRAND_LOGOS || {};
-  const WIDE = new Set(["Audi", "Opel", "Ford", "Hyundai", "Kia", "Dacia"]);   // flache Logos etwas größer, damit alle gleich wirken
-  const track = $("#brandsTrack");
-  if (track) {
-    // Logo statt Name (grau, beim Überfahren weiß); ohne Logo-Daten bleibt der Name
-    const item = (b, hidden) => LOGOS[b]
-      ? `<span class="brand-logo${WIDE.has(b) ? " brand-logo--wide" : ""}"${hidden ? ' aria-hidden="true"' : ""} title="${b}"><svg viewBox="0 0 24 24" role="img" aria-label="${b}"${hidden ? ' aria-hidden="true"' : ""}><path d="${LOGOS[b]}"/></svg></span>`
-      : `<span class="brand-name"${hidden ? ' aria-hidden="true"' : ""}>${b}</span>`;
-    const row = (hidden) => BRANDS.map((b) => item(b, hidden)).join("");
-    track.innerHTML = row(false) + row(true);   // doppelt für das nahtlose Laufband
-  }
+  // Automarken: Logos aus car-brand-logos (MIT) und car-logos-dataset (MIT); Marken gehören ihren Inhabern
+  const CARS = [
+    ["volkswagen.svg", "Volkswagen", 46], ["audi.svg", "Audi", 32], ["bmw.svg", "BMW", 48], ["mercedes-benz.svg", "Mercedes-Benz", 48],
+    ["opel.svg", "Opel", 44], ["ford.webp", "Ford", 36], ["skoda.svg", "Škoda", 48], ["seat.svg", "Seat", 46],
+    ["renault.svg", "Renault", 48], ["peugeot.webp", "Peugeot", 50], ["toyota.svg", "Toyota", 38], ["hyundai.svg", "Hyundai", 34],
+    ["kia.svg", "Kia", 34], ["fiat.svg", "Fiat", 48], ["volvo.svg", "Volvo", 48], ["dacia.webp", "Dacia", 34],
+  ];
+  const logoStrip = (el, dir, list) => {
+    if (!el) return;
+    const row = (hidden) => list.map(([file, name, h]) =>
+      `<img class="sup-logo" src="assets/img/${dir}/${file}" alt="${hidden ? "" : name}" title="${name}" style="--h:${h}px" decoding="async"${hidden ? ' aria-hidden="true"' : ""}>`).join("");
+    el.innerHTML = row(false) + row(true);   // doppelt für das nahtlose Laufband
+  };
+  logoStrip($("#suppliersTrack"), "suppliers", SUPPLIERS.map(([id, name, h]) => [`${id}.svg`, name, h]));
+  logoStrip($("#brandsTrack"), "cars", CARS);
 
   /* ---------- Hero-Video ----------
      Spielt einmal durch, geht kurz aus und startet von selbst neu.

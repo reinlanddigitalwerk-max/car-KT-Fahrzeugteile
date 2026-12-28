@@ -64,7 +64,7 @@ button, input, select { font: inherit; }
 .section--light .red { color: var(--red-dark); }
 
 :focus-visible { outline: 2px solid var(--neon); outline-offset: 3px; border-radius: 4px; }
-.section--light :focus-visible, .finder :focus-visible, .brands :focus-visible { outline-color: var(--ink); }
+.section--light :focus-visible, .finder :focus-visible { outline-color: var(--ink); }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -404,12 +404,6 @@ button, input, select { font: inherit; }
 .usp p { margin-top: 8px; color: var(--grey); font-size: 14.5px; }
 
 /* ---------- Brands ---------- */
-.brands { background: #fff; color: var(--ink); border-block: 1px solid #e6e6ea; overflow: hidden; padding: 26px 0; }
-.brands__track { display: flex; gap: 56px; width: max-content; animation: marquee 40s linear infinite; }
-.brands:hover .brands__track { animation-play-state: paused; }
-.brands__track span { font-family: var(--font-head); font-weight: 900; font-size: 26px; text-transform: uppercase; letter-spacing: .02em; color: #6a6a72; transition: color .2s; white-space: nowrap; }
-.brands__track span:hover { color: var(--ink); }
-.brands__track span::after { content: "•"; margin-left: 56px; color: var(--red); }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* ---------- Contact ---------- */
@@ -584,10 +578,6 @@ button, input, select { font: inherit; }
 .usp { background: var(--surface); border-color: var(--edge); }
 
 /* Marken-Laufband dunkel */
-.brands { background: var(--surface); border-block: 1px solid var(--edge); }
-.brands__track span { color: #6e6e78; }
-.brands__track span:hover { color: #fff; }
-.brands__track span::after { color: var(--neon); }
 
 /* Kontakt dunkel, Visitenkarte bleibt hell als Blickfang */
 .contact__info p:not(.kicker) { color: var(--text-dim); }
@@ -673,7 +663,6 @@ p { text-wrap: pretty; }
 .btn { font-family: var(--font-body); font-weight: 700; letter-spacing: .01em; }
 
 /* Marken-Laufband im Rennsport-Look */
-.brands__track span { font-family: var(--font-body); font-weight: 800; font-style: italic; letter-spacing: -.01em; }
 
 /* Kontakt-Karte: Name im Logo-Stil */
 .contact__brand { font-family: "Montserrat", var(--font-body); }
@@ -820,7 +809,7 @@ html[lang="ar"] body { line-height: 1.75; }
 html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after { letter-spacing: 0 !important; }
 html[lang="ar"] .hero__title { font-style: normal; font-weight: 900; line-height: 1.2; }
 html[lang="ar"] .section__head h2, html[lang="ar"] .why__intro h2, html[lang="ar"] .contact__info h2 { line-height: 1.25; }
-html[lang="ar"] .hero__order-label, html[lang="ar"] .finder__head h2, html[lang="ar"] .promo h3, html[lang="ar"] .brands__track span { font-style: normal; }
+html[lang="ar"] .hero__order-label, html[lang="ar"] .finder__head h2, html[lang="ar"] .promo h3 { font-style: normal; }
 /* 𝙆𝙏 bleibt lateinisch kursiv */
 html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
 
@@ -842,7 +831,6 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
 [dir="rtl"] .promo__art { right: auto; left: -30px; }
 [dir="rtl"] .promo__art--drop { left: 10px; }
 [dir="rtl"] .section__head { text-align: right; }
-[dir="rtl"] .brands__track { direction: ltr; }
 /* Adressen, Nummern, E-Mail und die Visitenkarte bleiben links-nach-rechts */
 [dir="rtl"] .topbar__item, [dir="rtl"] .contact__card, [dir="rtl"] .footer__bottom span { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] input[name="hsn"], [dir="rtl"] input[name="tsn"], [dir="rtl"] input[name="nummer"] { direction: ltr; text-align: right; }
@@ -856,14 +844,6 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
 .logo, .logo text { direction: ltr; unicode-bidi: isolate; }
 
 /* ---------- Marken-Laufband mit Logos (grau, beim Überfahren weiß) ---------- */
-.brands { padding: 30px 0; }
-.brands__track { gap: clamp(44px, 6vw, 84px); align-items: center; }
-.brands__track .brand-logo { display: inline-flex; align-items: center; color: #6e6e78; transition: color .25s, transform .25s var(--ease); }
-.brands__track .brand-logo::after { content: none; }
-.brands__track .brand-logo svg { display: block; width: clamp(34px, 3.2vw, 46px); height: clamp(34px, 3.2vw, 46px); fill: currentColor; }
-.brands__track .brand-logo:hover { color: #fff; transform: scale(1.08); }
-.brands__track .brand-logo--wide svg { transform: scale(1.5); }
-.brands__track .brand-logo--wide { margin-inline: 8px; }
 
 /* =========================================================
    Service-Kacheln anklickbar + Erklär-Fenster
@@ -1034,17 +1014,19 @@ html[lang="ar"] .hero__kts { font-family: "Inter", system-ui, sans-serif; }
 }
 
 /* =========================================================
-   Hersteller-Laufband direkt unter dem Video (Logos in Originalfarben auf dem grauen Band wie unten; schwarze Logoteile weiß)
+   Logo-Laufbänder: Hersteller unter dem Video, Automarken über den Fotos.
+   Weißer Grund, alle Logos in Originalfarben.
    ========================================================= */
 .suppliers {
-  overflow: hidden; padding: clamp(18px, 2.2vw, 26px) 0; background: var(--surface); border-block: 1px solid var(--edge);
-  position: relative;
+  overflow: hidden; padding: clamp(18px, 2.2vw, 26px) 0; background: #fff; border-block: 1px solid #e6e6ea;
+  position: relative; direction: ltr;   /* auch auf Arabisch: sonst läuft das Band aus dem Bild */
 }
-/* weiche Ränder: Logos laufen ins Grau aus */
+/* weiche Ränder: Logos laufen ins Weiß aus */
 .suppliers::before, .suppliers::after { content: ""; position: absolute; inset-block: 0; width: 7%; z-index: 1; pointer-events: none; }
-.suppliers::before { left: 0; background: linear-gradient(90deg, var(--surface), rgba(15,15,17,0)); }
-.suppliers::after { right: 0; background: linear-gradient(270deg, var(--surface), rgba(15,15,17,0)); }
-.suppliers__track { display: flex; align-items: center; gap: clamp(46px, 5.5vw, 84px); width: max-content; animation: marquee 55s linear infinite reverse; direction: ltr; }
+.suppliers::before { left: 0; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); }
+.suppliers::after { right: 0; background: linear-gradient(270deg, #fff, rgba(255,255,255,0)); }
+.suppliers__track { --gap: clamp(46px, 5.5vw, 84px); display: flex; align-items: center; gap: var(--gap); padding-right: var(--gap); width: max-content; animation: marquee 55s linear infinite reverse; }
+.suppliers--cars .suppliers__track { animation-direction: normal; }
 .suppliers:hover .suppliers__track { animation-play-state: paused; }
 .sup-logo { display: block; flex: none; width: auto; height: calc(var(--h, 28px) * var(--sup-scale, 1)); transition: transform .25s var(--ease); }
 .sup-logo:hover { transform: scale(1.08); }
